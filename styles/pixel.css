@@ -1939,6 +1939,13 @@ button { font-family: inherit; }
   text-shadow: 1px 1px 0 #331318;
   overflow: hidden;
 }
-.rogue-card .rc-box b { font-size: 9px; color: #fef22e; line-height: 1.2; }
-.rogue-card .rc-box i { font-style: normal; font-size: 7px; line-height: 1.35; padding: 0 2px; }
+.rogue-card .rc-box b { font-size: 9px; color: #fef22e; line-height: 1.2; text-align: center; }
+.rogue-card .rc-box i { font-style: normal; font-size: 7px; line-height: 1.3; text-align: center; }
 .rogue-card .rc-type { display: block; font-size: 9px; color: #ffbf29; padding: 2px 0 4px; }
+
+/* 肉鸽卡：黑框内三段文字统一居中（覆盖旧规则） */
+.rogue-card .rc-box { padding: 0; text-align: center; box-sizing: border-box; }
+.rogue-card .rc-box b { display: block; width: 100%; text-align: center; font-size: 9px; color: #fef22e; line-height: 1.25; }
+.rogue-card .rc-box i { display: block; width: 100%; text-align: center; font-style: normal; font-size: 7px; line-height: 1.3; color: #ffe9a8; }
+.rogue-card .rc-box em { display: block; width: 100%; text-align: center; font-style: normal; font-size: 8px; line-height: 1.3; color: #ffbf29; }
+.rogue-card .rc-type { display: none; }

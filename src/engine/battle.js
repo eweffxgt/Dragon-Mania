@@ -1213,7 +1213,7 @@ const Battle = (function () {
       const sk = ROGUE.rollBuffSkill();
       const turns = ROGUE.BUFF_TURNS[tier];
       return { type: 'boost', name: t.name, img: t.img, needTarget: false, kind: 'buffAll', element: sk.element, turns,
-        title: sk.name + ' ' + turns + ' 回合', desc: '全队 ' + turns + ' 回合' };
+        title: sk.name, desc: '全体 ' + turns + ' 回合' };
     }
     const up = ROGUE.SKILL_UP[tier];
     return { type: 'skill', name: t.name, img: t.img, needTarget: true, kind: 'skill', value: up,

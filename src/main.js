@@ -146,6 +146,9 @@
   }
 
   function showMenu() {
+    const _modeScr = el('modeScreen');
+    if (_modeScr) _modeScr.classList.add('hidden');   /* 模式界面不在 showMenu 的名单里，这里补上 */
+
     const menu = el('menuScreen');
     const sub = el('subScreen');
     const gd = el('guideScreen');
@@ -440,7 +443,11 @@
       });
     });
     const modeBack = el('modeBack');
-    if (modeBack) modeBack.addEventListener('click', function () { Sfx.click(); showMenu(); });
+    if (modeBack) modeBack.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      Sfx.click();
+      showMenu();
+    });
     Select.onClose = showMenu;
     LevelUp.bind();
     LevelUp.onGrowth = function (act, label, char) { openGrowth(act, label, char); };

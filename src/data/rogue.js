@@ -32,11 +32,13 @@ const ROGUE = {
 
   /* 四种卡：强化型 / 魔符型 / 增益型 / 技能型
    * 每次从四种里去掉一种，剩下的三种各出一张 */
+  /* 四张卡合成一张精灵图，省文件数（每张 351x486） */
+  SPRITE: 'assets/rogue-cards.png',
   TYPES: [
-    { id: 'buff',  name: '强化型', img: 'assets/rogue-buff.png' },
-    { id: 'rune',  name: '魔符型', img: 'assets/rogue-rune.png' },
-    { id: 'boost', name: '增益型', img: 'assets/rogue-boost.png' },
-    { id: 'skill', name: '技能型', img: 'assets/rogue-skill.png' }
+    { id: 'buff',  name: '强化型', sprite: 0 },
+    { id: 'rune',  name: '魔符型', sprite: 1 },
+    { id: 'boost', name: '增益型', sprite: 2 },
+    { id: 'skill', name: '技能型', sprite: 3 }
   ],
 
   /* 三选一的抽取权重：三档 50 / 30 / 20 */

@@ -1251,28 +1251,28 @@ const Battle = (function () {
     if (t.id === 'buff') {
       if (rnd() < 0.5) {
         const up = ROGUE.UP_LEVEL[tier];
-        return { type: 'buff', name: t.name, img: t.img, needTarget: true, kind: 'level', value: up,
+        return { type: 'buff', name: t.name, sprite: t.sprite, needTarget: true, kind: 'level', value: up,
           title: '等级 +' + up, desc: '目标等级 +' + up };
       }
       const pct = ROGUE.HEAL_PCT[tier];
-      return { type: 'buff', name: t.name, img: t.img, needTarget: false, kind: 'healAll', value: pct,
+      return { type: 'buff', name: t.name, sprite: t.sprite, needTarget: false, kind: 'healAll', value: pct,
         title: '全体回复 ' + pct + '%', desc: '全队回复 ' + pct + '%' };
     }
     if (t.id === 'rune') {
       const r = ROGUE.rollRuneRarity();
       const idx = Math.floor(rnd() * RUNE.DEFS.length) % RUNE.DEFS.length;
       const def = RUNE.DEFS[idx];
-      return { type: 'rune', name: t.name, img: t.img, needTarget: true, kind: 'rune', rarity: r, runeIdx: idx,
+      return { type: 'rune', name: t.name, sprite: t.sprite, needTarget: true, kind: 'rune', rarity: r, runeIdx: idx,
         title: RUNE.RARITY[r] + '·' + def.name, desc: '生命 +' + RUNE.hpBonus(idx, r) + '%' };
     }
     if (t.id === 'boost') {
       const sk = ROGUE.rollBuffSkill();
       const turns = ROGUE.BUFF_TURNS[tier];
-      return { type: 'boost', name: t.name, img: t.img, needTarget: false, kind: 'buffAll', element: sk.element, turns,
+      return { type: 'boost', name: t.name, sprite: t.sprite, needTarget: false, kind: 'buffAll', element: sk.element, turns,
         title: sk.name, desc: '全体 ' + turns + ' 回合' };
     }
     const up = ROGUE.SKILL_UP[tier];
-    return { type: 'skill', name: t.name, img: t.img, needTarget: true, kind: 'skill', value: up,
+    return { type: 'skill', name: t.name, sprite: t.sprite, needTarget: true, kind: 'skill', value: up,
       title: '技能 +' + up, desc: '三技能 +' + up };
   }
 

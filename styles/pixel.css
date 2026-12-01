@@ -1893,3 +1893,51 @@ button { font-family: inherit; }
 .rogue-target { width: 92px; margin: 0 7px; background: #46021c; border: 3px solid #ffbf29; cursor: pointer; color: #fff2d6; font-size: 9px; padding: 4px 0; }
 .rogue-target img { display: block; width: 58px; margin: 0 auto; }
 .rogue-target em { display: block; color: #ffbf29; font-style: normal; font-size: 8px; }
+
+/* 模式卡内黑色说明框 */
+.mode-desc {
+  position: absolute;
+  top: 67.6%;
+  height: 15.2%;
+  font-size: 8px;
+  line-height: 1.45;
+  color: #ffd9a8;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+#modeDescRogue { left: 9.2%; width: 19.4%; }
+#modeDescClassic { left: 40.4%; width: 19.4%; }
+#modeDescHell { left: 71.4%; width: 19.4%; }
+
+/* 肉鸽卡：说明写进卡里那个黑色方框 */
+.rogue-card {
+  position: relative;
+  width: 132px;
+  margin: 0 6px;
+  padding: 0;
+  background: #46021c;
+  border: 3px solid #ffbf29;
+  cursor: pointer;
+  text-align: center;
+}
+.rogue-card .rc-img { display: block; width: 100%; }
+.rogue-card .rc-box {
+  position: absolute;
+  left: 19.2%;
+  top: 43.9%;
+  width: 71.4%;
+  height: 23.5%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #ffe9a8;
+  text-shadow: 1px 1px 0 #331318;
+  overflow: hidden;
+}
+.rogue-card .rc-box b { font-size: 10px; color: #fef22e; line-height: 1.2; }
+.rogue-card .rc-box i { font-style: normal; font-size: 8px; line-height: 1.3; }
+.rogue-card .rc-type { display: block; font-size: 9px; color: #ffbf29; padding: 2px 0 4px; }

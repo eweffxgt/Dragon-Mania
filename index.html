@@ -23,7 +23,7 @@
   .boot-title { font-size: 16px; letter-spacing: 4px; color: #ffbf29; }
   .boot-sub { margin-top: 6px; font-size: 10px; color: #ffd9a8; letter-spacing: 1px; }
 </style>
-<link rel="stylesheet" href="./styles/pixel.css?v=21">
+<link rel="stylesheet" href="./styles/pixel.css?v=22">
 </head>
 <body>
 <!-- 2:1 固定比例的游戏画面：等比缩放到窗口里，剩下的地方全部填黑 -->
@@ -119,6 +119,9 @@
     <section class="screen mode-screen hidden" id="modeScreen">
       <img class="mode-bg" src="./assets/mode.png" alt="战斗模式">
       <button type="button" class="mode-hot" id="modeRogue" aria-label="肉鸽模式"></button>
+      <div class="mode-desc" id="modeDescRogue">肉鸽模式<br>5 级起步，每 3 杀三选一<br>30 个敌人打通</div>
+      <div class="mode-desc" id="modeDescClassic">经典模式<br>原本的车轮战<br>越打越强，杀多少算多少</div>
+      <div class="mode-desc" id="modeDescHell">地狱模式<br>三个满级强敌<br>打赢拿 500 万</div>
       <button type="button" class="mode-hot" id="modeClassic" aria-label="经典模式"></button>
       <button type="button" class="mode-hot" id="modeHell" aria-label="地狱模式"></button>
       <button type="button" class="px-btn select-back" id="modeBack">返回</button>
@@ -239,34 +242,34 @@
   </div>
 </noscript>
 
-<script defer src="./src/data/elements.js?v=21"></script>
-<script defer src="./src/data/statuses.js?v=21"></script>
-<script defer src="./src/data/skills.js?v=21"></script>
-<script defer src="./src/data/runes.js?v=21"></script>
-<script defer src="./src/data/skills-level.js?v=21"></script>
-<script defer src="./src/data/stats.js?v=21"></script>
-<script defer src="./src/data/rune-fx.js?v=21"></script>
-<script defer src="./src/data/stars.js?v=21"></script>
-<script defer src="./src/data/curve.js?v=21"></script>
-<script defer src="./src/platform/storage.js?v=21"></script>
-<script defer src="./src/data/state.js?v=21"></script>
-<script defer src="./src/data/characters.js?v=21"></script>
-<script defer src="./src/data/guide.js?v=21"></script>
-<script defer src="./src/data/rogue.js?v=21"></script>
-<script defer src="./src/ui/pixelart.js?v=21"></script>
-<script defer src="./src/ui/audio.js?v=21"></script>
-<script defer src="./src/ui/render.js?v=21"></script>
-<script defer src="./src/ui/guide.js?v=21"></script>
-<script defer src="./src/ui/manage.js?v=21"></script>
-<script defer src="./src/ui/select.js?v=21"></script>
-<script defer src="./src/ui/level.js?v=21"></script>
-<script defer src="./src/ui/star.js?v=21"></script>
-<script defer src="./src/ui/skill.js?v=21"></script>
-<script defer src="./src/ui/runes.js?v=21"></script>
-<script defer src="./src/ui/rogue.js?v=21"></script>
-<script defer src="./src/engine/battle.js?v=21"></script>
-<script defer src="./src/main.js?v=21"></script>
+<script defer src="./src/data/elements.js?v=22"></script>
+<script defer src="./src/data/statuses.js?v=22"></script>
+<script defer src="./src/data/skills.js?v=22"></script>
+<script defer src="./src/data/runes.js?v=22"></script>
+<script defer src="./src/data/skills-level.js?v=22"></script>
+<script defer src="./src/data/stats.js?v=22"></script>
+<script defer src="./src/data/rune-fx.js?v=22"></script>
+<script defer src="./src/data/stars.js?v=22"></script>
+<script defer src="./src/data/curve.js?v=22"></script>
+<script defer src="./src/platform/storage.js?v=22"></script>
+<script defer src="./src/data/state.js?v=22"></script>
+<script defer src="./src/data/characters.js?v=22"></script>
+<script defer src="./src/data/guide.js?v=22"></script>
+<script defer src="./src/data/rogue.js?v=22"></script>
+<script defer src="./src/ui/pixelart.js?v=22"></script>
+<script defer src="./src/ui/audio.js?v=22"></script>
+<script defer src="./src/ui/render.js?v=22"></script>
+<script defer src="./src/ui/guide.js?v=22"></script>
+<script defer src="./src/ui/manage.js?v=22"></script>
+<script defer src="./src/ui/select.js?v=22"></script>
+<script defer src="./src/ui/level.js?v=22"></script>
+<script defer src="./src/ui/star.js?v=22"></script>
+<script defer src="./src/ui/skill.js?v=22"></script>
+<script defer src="./src/ui/runes.js?v=22"></script>
+<script defer src="./src/ui/rogue.js?v=22"></script>
+<script defer src="./src/engine/battle.js?v=22"></script>
+<script defer src="./src/main.js?v=22"></script>
 <!-- 网页版强制全屏增强：小工具版本（dist/index.html）不加载这一行 -->
-<script defer src="./src/ui/fullscreen.js?v=21"></script>
+<script defer src="./src/ui/fullscreen.js?v=22"></script>
 </body>
 </html>

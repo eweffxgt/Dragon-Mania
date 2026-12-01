@@ -43,10 +43,9 @@ const RogueUI = (function () {
       b.type = 'button';
       b.className = 'rogue-card';
       b.innerHTML =
-        '<img src="' + c.img + '" alt="' + c.name + '">' +
-        '<span class="rc-type">' + c.name + '</span>' +
-        '<span class="rc-title">' + c.title + '</span>' +
-        '<span class="rc-desc">' + c.desc + '</span>';
+        '<img class="rc-img" src="' + c.img + '" alt="' + c.name + '">' +
+        '<span class="rc-box"><b>' + c.title + '</b><i>' + c.desc + '</i></span>' +
+        '<span class="rc-type">' + c.name + '</span>';
       b.addEventListener('click', function () {
         if (typeof Sfx !== 'undefined' && Sfx.select) Sfx.select();
         finish(i);

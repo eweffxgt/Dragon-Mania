@@ -1982,3 +1982,18 @@ button { font-family: inherit; }
   background-size: 400% 100% !important;
   background-repeat: no-repeat !important;
 }
+
+/* 肉鸽卡面：精灵图 + 内层位移裁切（比 background-position 稳） */
+.rogue-card .rc-img {
+  display: block;
+  width: 100%;
+  height: 183px;
+  overflow: hidden;
+  position: relative;
+}
+.rogue-card .rc-img img {
+  display: block;
+  width: 400%;
+  height: 100%;
+  max-width: none;
+}

@@ -260,6 +260,13 @@ const Battle = (function () {
 
   /* ================= 结算动作 ================= */
   async function damage(st, target, amount, opts) {
+  /* 同阵营不结算伤害：辅助卡指向队友时只附加效果，不再打那一下 */
+  if (!opts || !opts.allowFriendly) {
+    const src = opts && opts.source;
+    if (src && target && src.side === target.side && src.uid !== target.uid) {
+      return 0;
+    }
+  }
     opts = opts || {};
     let dmg = Math.max(1, Math.round(amount));
     let absorbed = 0;
@@ -1318,7 +1325,7 @@ const Battle = (function () {
     } else if (card.kind === 'skill') {
       target.rogueSkillLv = Math.min(6, (target.rogueSkillLv || 0) + card.value);
       target.skills = buildSkillCards(target.elements, target.side, target.level, target.name, target.rogueSkillLv);
-      if (typeof UI.renderCards === 'function') UI.renderCards(st);
+      if (typeof UI.renderCards === 'function') UI.renderCards(target, true);
     }
   }
 

@@ -10,7 +10,7 @@
  *   金币 2 万 / 敌
  * ========================================================= */
 const ROGUE = {
-  START_LEVEL: 5,
+  START_LEVEL: 10,   /* 我方初始等级 */
   MAX_ENEMIES: 30,
   EXP_PER_LEVEL: 3,
   ENEMY_PER_STEP: 4,
@@ -19,9 +19,11 @@ const ROGUE = {
   KILL_GOLD: 20000,
 
   /* 敌人等级：第 1~4 个 5 级，5~8 个 10 级 …… */
+  /* 敌人等级：第 1~4 个 5 级，之后每 4 个 +5（与初始等级解耦） */
+  ENEMY_START: 5,
   enemyLevelOf: function (index) {
     var n = Math.max(1, Math.floor(index));
-    return Math.min(this.ENEMY_CAP, this.START_LEVEL + this.ENEMY_LEVEL_STEP * Math.floor((n - 1) / this.ENEMY_PER_STEP));
+    return Math.min(this.ENEMY_CAP, this.ENEMY_START + this.ENEMY_LEVEL_STEP * Math.floor((n - 1) / this.ENEMY_PER_STEP));
   },
 
   enemySkillLv: function (lv) {

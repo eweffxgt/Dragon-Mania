@@ -1313,7 +1313,7 @@ const Battle = (function () {
     kills += 1;
     st.kills = kills;                                               /* 先记账，肉鸽/地狱也要算击杀 */
     if (battleMode === 'rogue') { await rogueOnKill(st); return; }   /* 肉鸽：加经验，不补位 */
-    if (battleMode === 'hell') return;                               /* 地狱：不补位 */
+    if (battleMode !== 'classic') return;                             /* 只有经典模式补位 */
     const tpl = randomEnemyTpl(spawned);
     if (!tpl) return;
     const fresh = makeChar(tpl, 'enemy', dead.slot);

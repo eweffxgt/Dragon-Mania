@@ -1151,6 +1151,15 @@ const Battle = (function () {
   /* ================= 肉鸽模式 ================= */
   /* 击杀后：加经验 → 满层升级三选一 → 30 个封顶 */
   async function rogueOnKill(st) {
+    try {
+      await rogueOnKillInner(st);
+    } catch (err) {
+      if (window.console) console.error('肉鸽结算异常', err);
+      UI.log('　[肉鸽异常] ' + (err && err.message ? err.message : err), 'log-status');
+    }
+  }
+
+  async function rogueOnKillInner(st) {
     if (battleMode !== 'rogue' || st.over) return;
     rogueExp += 1;
     if (typeof RogueUI !== 'undefined') RogueUI.setExp(rogueExp % ROGUE.EXP_PER_LEVEL, ROGUE.EXP_PER_LEVEL, rogueLevel);
@@ -1171,7 +1180,7 @@ const Battle = (function () {
 
   /* 三选一 */
   async function rogueLevelUp(st) {
-    if (typeof RogueUI === 'undefined') return;
+    if (typeof RogueUI === 'undefined' || !RogueUI.choose) return;
     const allies = st.chars.filter((c) => c.side === 'ally' && c.alive);
     if (!allies.length) return;
     const allMax = allies.every((c) => (c.rogueSkillLv || 0) >= 6);
@@ -1221,6 +1230,15 @@ const Battle = (function () {
   }
 
   function applyRogueCard(st, card, target, allies) {
+    try {
+      applyRogueCardInner(st, card, target, allies);
+    } catch (err) {
+      if (window.console) console.error('卡牌效果异常', err);
+      UI.log('　[卡牌异常] ' + (card.name + '：') + (err && err.message ? err.message : err), 'log-status');
+    }
+  }
+
+  function applyRogueCardInner(st, card, target, allies) {
     if (card.kind === 'level') {
       target.level = Math.min(200, target.level + card.value);
       const b = (typeof CHAR_BASE !== 'undefined') ? CHAR_BASE[target.name] : null;

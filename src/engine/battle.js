@@ -1064,10 +1064,14 @@ const Battle = (function () {
   function buildRuneFx(side, name) {
     if (typeof RuneFx === 'undefined') return {};
     if (side !== 'ally' || typeof PlayerState === 'undefined') return {};
+    if (battleMode === 'rogue') return {};   /* 肉鸽不带局外魔符 */
     return RuneFx.build(PlayerState.equippedOf(name));
   }
 
-  function buildSkillCards(elements, side, lv, name) {
+  function buildSkillCards(elements, side, lv, name, rogueLv) {
+    if (typeof skillsOfLevels === 'function' && rogueLv != null) {
+      return skillsOfLevels(elements, null, Math.max(0, Math.min(6, rogueLv)));
+    }
     if (typeof skillsOfLevels !== 'function') return skillsOfElements(elements);
     if (side === 'ally' && typeof PlayerState !== 'undefined') {
       var lvMap = PlayerState.entry(name, lv).skills || {};
@@ -1119,7 +1123,7 @@ const Battle = (function () {
       hp: cs ? Math.round(cs.hp * starK * runeHpK) : tpl.hp,
       atk: cs ? Math.round(cs.atk * starK * runeAtkK) : tpl.atk,
       crit: tpl.crit == null ? 10 : tpl.crit,
-      skills: buildSkillCards(elements, side, tpl.forceSkillLv != null ? -1 : lv, tpl.name),
+      skills: buildSkillCards(elements, side, tpl.forceSkillLv != null ? -1 : lv, tpl.name, tpl.rogueSkillLv),
       runeFx: runeFxTmp,
       runeMute: false,
       form: form,                  /* 昭晦龙：yang / yin */
@@ -1140,6 +1144,122 @@ const Battle = (function () {
   function enemyLevelOf(index) {
     var lv = WAVE_LEVEL * Math.ceil(index / WAVE_STEP);
     return Math.min(200, Math.max(1, lv));
+  }
+
+  /* ================= 肉鸽模式 ================= */
+  /* 击杀后：加经验 → 满层升级三选一 → 30 个封顶 */
+  async function rogueOnKill(st) {
+    if (battleMode !== 'rogue' || st.over) return;
+    rogueExp += 1;
+    if (typeof RogueUI !== 'undefined') RogueUI.setExp(rogueExp % ROGUE.EXP_PER_LEVEL, ROGUE.EXP_PER_LEVEL, rogueLevel);
+    if (st.kills >= ROGUE.MAX_ENEMIES) {
+      st.over = true;
+      st.phase = 'over';
+      st.result = 'win';
+      UI.log('　<span class="tag-turn">◆</span> 打通 30 个敌人，肉鸽通关！', 'log-sys');
+      return;
+    }
+    if (rogueExp >= ROGUE.EXP_PER_LEVEL) {
+      rogueExp = 0;
+      rogueLevel += 1;
+      await rogueLevelUp(st);
+      if (typeof RogueUI !== 'undefined') RogueUI.setExp(0, ROGUE.EXP_PER_LEVEL, rogueLevel);
+    }
+  }
+
+  /* 三选一 */
+  async function rogueLevelUp(st) {
+    if (typeof RogueUI === 'undefined') return;
+    const allies = st.chars.filter((c) => c.side === 'ally' && c.alive);
+    if (!allies.length) return;
+    const allMax = allies.every((c) => (c.rogueSkillLv || 0) >= 6);
+    const types = ROGUE.drawTypes(allMax);
+    const cards = types.map((t) => makeRogueCard(t, allies));
+    const pick = await RogueUI.choose(cards);
+    const card = cards[pick];
+    if (!card) return;
+
+    let target = null;
+    if (card.needTarget) {
+      const uid = await RogueUI.chooseTarget(allies);
+      target = allies.filter((c) => c.uid === uid)[0] || allies[0];
+    }
+    applyRogueCard(st, card, target || allies[0], allies);
+    UI.log('　<span class="tag-turn">★</span> 肉鸽强化：' + card.name + ' — ' + card.title, 'log-sys');
+  }
+
+  function makeRogueCard(t, allies) {
+    const tier = ROGUE.rollTier();
+    if (t.id === 'buff') {
+      if (rnd() < 0.5) {
+        const up = ROGUE.UP_LEVEL[tier];
+        return { type: 'buff', name: t.name, img: t.img, needTarget: true, kind: 'level', value: up,
+          title: '等级 +' + up, desc: '目标角色立即提升 ' + up + ' 级' };
+      }
+      const pct = ROGUE.HEAL_PCT[tier];
+      return { type: 'buff', name: t.name, img: t.img, needTarget: false, kind: 'healAll', value: pct,
+        title: '全体回复 ' + pct + '%', desc: '我方全体回复 ' + pct + '% 生命上限' };
+    }
+    if (t.id === 'rune') {
+      const r = ROGUE.rollRuneRarity();
+      const idx = Math.floor(rnd() * RUNE.DEFS.length) % RUNE.DEFS.length;
+      const def = RUNE.DEFS[idx];
+      return { type: 'rune', name: t.name, img: t.img, needTarget: true, kind: 'rune', rarity: r, runeIdx: idx,
+        title: RUNE.RARITY[r] + '·' + def.name, desc: '生命 +' + RUNE.hpBonus(idx, r) + '%，攻击 +' + RUNE.atkBonus(idx, r) + '%' };
+    }
+    if (t.id === 'boost') {
+      const sk = ROGUE.rollBuffSkill();
+      const turns = ROGUE.BUFF_TURNS[tier];
+      return { type: 'boost', name: t.name, img: t.img, needTarget: false, kind: 'buffAll', element: sk.element, turns,
+        title: sk.name + ' ' + turns + ' 回合', desc: '全体友军获得「' + sk.name + '」效果 ' + turns + ' 回合' };
+    }
+    const up = ROGUE.SKILL_UP[tier];
+    return { type: 'skill', name: t.name, img: t.img, needTarget: true, kind: 'skill', value: up,
+      title: '技能 +' + up, desc: '目标角色三个技能等级 +' + up };
+  }
+
+  function applyRogueCard(st, card, target, allies) {
+    if (card.kind === 'level') {
+      target.level = Math.min(200, target.level + card.value);
+      const b = (typeof CHAR_BASE !== 'undefined') ? CHAR_BASE[target.name] : null;
+      const cs = (typeof curveStats === 'function') ? curveStats(target.level, b && b.hp100, b && b.atk100) : null;
+      if (cs) {
+        const ratio = target.maxHp > 0 ? target.hp / target.maxHp : 1;
+        target.maxHp = cs.hp;
+        target.atk = cs.atk;
+        target.hp = Math.round(cs.hp * ratio);
+      }
+      if (typeof UI.rebuildChar === 'function') UI.rebuildChar(st, target);
+    } else if (card.kind === 'healAll') {
+      allies.forEach((c) => {
+        c.hp = Math.min(c.maxHp, c.hp + Math.round(c.maxHp * card.value / 100));
+      });
+      UI.refresh(st);
+    } else if (card.kind === 'rune') {
+      const hpK = 1 + RUNE.hpBonus(card.runeIdx, card.rarity) / 100;
+      const atkK = 1 + RUNE.atkBonus(card.runeIdx, card.rarity) / 100;
+      target.maxHp = Math.round(target.maxHp * hpK);
+      target.hp = Math.round(target.hp * hpK);
+      target.atk = Math.round(target.atk * atkK);
+      UI.refresh(st);
+    } else if (card.kind === 'buffAll') {
+      const lv = 6;   /* 固定按 6 级强度 */
+      const sk = skillsOfLevels([card.element], null, lv)[0];
+      if (sk && sk.ops) {
+        allies.forEach((c) => {
+          sk.ops.forEach((op) => {
+            if (op.op !== 'status') return;
+            if (op.id === 'taunt') return;   /* 坚韧不拔去掉嘲讽 */
+            applyStatus(c, Object.assign({}, op, { turns: card.turns, casterUid: c.uid }));
+          });
+        });
+        UI.refresh(st);
+      }
+    } else if (card.kind === 'skill') {
+      target.rogueSkillLv = Math.min(6, (target.rogueSkillLv || 0) + card.value);
+      target.skills = buildSkillCards(target.elements, target.side, target.level, target.name, target.rogueSkillLv);
+      if (typeof UI.renderCards === 'function') UI.renderCards(st);
+    }
   }
 
   /* 地狱模式：三号位固定元素，等级 = 我方最高等级，技能满级、0 星、无魔符 */
@@ -1167,10 +1287,13 @@ const Battle = (function () {
       : null;
     if (!dex) return null;
     var pick = dex[Math.floor(rnd() * dex.length) % dex.length];
+    var rlv = ROGUE.enemyLevelOf(index);
     return {
       name: pick.name,
       title: '',
-      level: enemyLevelOf(index),
+      level: battleMode === 'rogue' ? rlv : enemyLevelOf(index),
+      forceStars: battleMode === 'rogue' ? 0 : undefined,
+      rogueSkillLv: battleMode === 'rogue' ? ROGUE.enemySkillLv(rlv) : undefined,
       elements: pick.elements.slice(),
       crit: 10,
       avatarUrl: pick.avatar
@@ -1184,7 +1307,8 @@ const Battle = (function () {
   /* 补位：同一个槽位换成新的敌人，返回新角色 */
   async function respawn(st, dead) {
     if (st.over || st.token !== token) return;
-    if (battleMode === 'hell' || battleMode === 'rogue') return;   /* 这两个模式不补位 */
+    if (battleMode === 'rogue') { await rogueOnKill(st); return; }   /* 肉鸽：加经验，不补位 */
+    if (battleMode === 'hell') return;                                /* 地狱：不补位 */
     spawned += 1;
     kills += 1;
     st.kills = kills;
@@ -1208,6 +1332,8 @@ const Battle = (function () {
   /* 玩家当前阵容（由角色选择界面传入，不传就沿用上一次 / 默认队伍） */
   let teamTpls = null;
   let battleMode = 'classic';
+  let rogueExp = 0;
+  let rogueLevel = 5;
 
   function init(team, mode) {
     token += 1;
@@ -1218,7 +1344,9 @@ const Battle = (function () {
       teamTpls = team.map((c) => ({
         name: c.name,
         title: c.title || '',
-        level: c.level || 100,
+        level: battleMode === 'rogue' ? ROGUE.START_LEVEL : (c.level || 100),
+        forceStars: battleMode === 'rogue' ? 0 : undefined,
+        rogueSkillLv: battleMode === 'rogue' ? 0 : undefined,
         elements: (c.elements || []).slice(),
         crit: 10,
         avatarUrl: c.avatarUrl || c.avatar || ''
@@ -1261,6 +1389,14 @@ const Battle = (function () {
       reward: 0,
       token,
     };
+
+    if (battleMode === 'rogue') {
+      rogueExp = 0;
+      rogueLevel = ROGUE.START_LEVEL;
+      if (typeof RogueUI !== 'undefined') { RogueUI.init(); RogueUI.showBar(true); RogueUI.setExp(0, ROGUE.EXP_PER_LEVEL, rogueLevel); }
+    } else if (typeof RogueUI !== 'undefined') {
+      RogueUI.showBar(false);
+    }
 
     UI.build(S);
     run(S);

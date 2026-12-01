@@ -1874,3 +1874,22 @@ button { font-family: inherit; }
 #modeRogue { left: 7.3%; }
 #modeClassic { left: 38.4%; }
 #modeHell { left: 69.5%; }
+
+/* ================= 肉鸽 ================= */
+.rogue-bar { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); width: 250px; height: 15px; background: #2a0812; border: 2px solid #ffbf29; z-index: 60; }
+.rogue-bar.hidden { display: none; }
+.rogue-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #ffbf29; }
+.rogue-bar span { position: absolute; left: 0; right: 0; top: 0; font-size: 8px; line-height: 11px; text-align: center; color: #fff2d6; text-shadow: 1px 1px 0 #331318; }
+.rogue-modal { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 1300; display: flex; align-items: center; justify-content: center; background: rgba(20,0,8,.78); }
+.rogue-modal.hidden { display: none; }
+.rogue-box { text-align: center; }
+.rogue-tip { font-size: 13px; font-weight: 700; color: #ffbf29; margin-bottom: 8px; text-shadow: 2px 2px 0 #331318; }
+.rogue-cards { display: flex; align-items: flex-start; justify-content: center; }
+.rogue-card { width: 132px; margin: 0 6px; padding: 0 0 5px; background: #46021c; border: 3px solid #ffbf29; cursor: pointer; text-align: center; }
+.rogue-card img { display: block; width: 100%; }
+.rogue-card .rc-type { display: block; font-size: 9px; color: #ffbf29; margin-top: 2px; }
+.rogue-card .rc-title { display: block; font-size: 10px; color: #fef22e; font-weight: 700; }
+.rogue-card .rc-desc { display: block; font-size: 8px; color: #fff2d6; padding: 0 5px; line-height: 1.3; }
+.rogue-target { width: 92px; margin: 0 7px; background: #46021c; border: 3px solid #ffbf29; cursor: pointer; color: #fff2d6; font-size: 9px; padding: 4px 0; }
+.rogue-target img { display: block; width: 58px; margin: 0 auto; }
+.rogue-target em { display: block; color: #ffbf29; font-style: normal; font-size: 8px; }

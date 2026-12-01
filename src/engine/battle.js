@@ -1085,9 +1085,11 @@ const Battle = (function () {
     const elements = (tpl.elements || [tpl.element]).slice();
     /* 等级决定属性：血量 / 攻击都走成长曲线（src/data/curve.js） */
     /* 我方等级来自玩家数据；敌人等级由车轮战决定，不能和我方共用 */
-    const lv = (side === 'ally' && typeof PlayerState !== 'undefined')
-      ? PlayerState.entry(tpl.name, tpl.level).level
-      : (tpl.level || 1);
+    const lv = (side === 'ally' && battleMode === 'rogue')
+      ? (tpl.level || ROGUE.START_LEVEL)                       /* 肉鸽用局内等级，不读存档 */
+      : ((side === 'ally' && typeof PlayerState !== 'undefined')
+        ? PlayerState.entry(tpl.name, tpl.level).level
+        : (tpl.level || 1));
     let base = (typeof CHAR_BASE !== 'undefined') ? CHAR_BASE[tpl.name] : null;
     /* 昭晦龙：默认阳形态，变身后走阴形态数值 */
     const isZhaohui = (tpl.name === '昭晦龙');
@@ -1194,28 +1196,28 @@ const Battle = (function () {
       if (rnd() < 0.5) {
         const up = ROGUE.UP_LEVEL[tier];
         return { type: 'buff', name: t.name, img: t.img, needTarget: true, kind: 'level', value: up,
-          title: '等级 +' + up, desc: '目标角色立即提升 ' + up + ' 级' };
+          title: '等级 +' + up, desc: '目标等级 +' + up };
       }
       const pct = ROGUE.HEAL_PCT[tier];
       return { type: 'buff', name: t.name, img: t.img, needTarget: false, kind: 'healAll', value: pct,
-        title: '全体回复 ' + pct + '%', desc: '我方全体回复 ' + pct + '% 生命上限' };
+        title: '全体回复 ' + pct + '%', desc: '全队回复 ' + pct + '%' };
     }
     if (t.id === 'rune') {
       const r = ROGUE.rollRuneRarity();
       const idx = Math.floor(rnd() * RUNE.DEFS.length) % RUNE.DEFS.length;
       const def = RUNE.DEFS[idx];
       return { type: 'rune', name: t.name, img: t.img, needTarget: true, kind: 'rune', rarity: r, runeIdx: idx,
-        title: RUNE.RARITY[r] + '·' + def.name, desc: '生命 +' + RUNE.hpBonus(idx, r) + '%，攻击 +' + RUNE.atkBonus(idx, r) + '%' };
+        title: RUNE.RARITY[r] + '·' + def.name, desc: '生命 +' + RUNE.hpBonus(idx, r) + '%' };
     }
     if (t.id === 'boost') {
       const sk = ROGUE.rollBuffSkill();
       const turns = ROGUE.BUFF_TURNS[tier];
       return { type: 'boost', name: t.name, img: t.img, needTarget: false, kind: 'buffAll', element: sk.element, turns,
-        title: sk.name + ' ' + turns + ' 回合', desc: '全体友军获得「' + sk.name + '」效果 ' + turns + ' 回合' };
+        title: sk.name + ' ' + turns + ' 回合', desc: '全队 ' + turns + ' 回合' };
     }
     const up = ROGUE.SKILL_UP[tier];
     return { type: 'skill', name: t.name, img: t.img, needTarget: true, kind: 'skill', value: up,
-      title: '技能 +' + up, desc: '目标角色三个技能等级 +' + up };
+      title: '技能 +' + up, desc: '三技能 +' + up };
   }
 
   function applyRogueCard(st, card, target, allies) {
@@ -1307,12 +1309,11 @@ const Battle = (function () {
   /* 补位：同一个槽位换成新的敌人，返回新角色 */
   async function respawn(st, dead) {
     if (st.over || st.token !== token) return;
-    if (battleMode === 'rogue') { await rogueOnKill(st); return; }   /* 肉鸽：加经验，不补位 */
-    if (battleMode === 'hell') return;                                /* 地狱：不补位 */
     spawned += 1;
     kills += 1;
-    st.kills = kills;
-
+    st.kills = kills;                                               /* 先记账，肉鸽/地狱也要算击杀 */
+    if (battleMode === 'rogue') { await rogueOnKill(st); return; }   /* 肉鸽：加经验，不补位 */
+    if (battleMode === 'hell') return;                               /* 地狱：不补位 */
     const tpl = randomEnemyTpl(spawned);
     if (!tpl) return;
     const fresh = makeChar(tpl, 'enemy', dead.slot);

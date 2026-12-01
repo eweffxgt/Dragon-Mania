@@ -1061,8 +1061,9 @@ const Battle = (function () {
    *   我方：读 PlayerState 里买的等级（默认 0）
    *   敌方：按自身等级推算，Lv5 = 0 级，Lv90 以上 = 满级 6 */
   /* 我方读 PlayerState 里装备的魔符；敌方不装备 */
-  function buildRuneFx(side, name) {
+  function buildRuneFx(side, name, recs) {
     if (typeof RuneFx === 'undefined') return {};
+    if (recs) return RuneFx.build(recs);          /* 地狱模式：敌方按我方配置带魔符 */
     if (side !== 'ally' || typeof PlayerState === 'undefined') return {};
     if (battleMode === 'rogue') return {};   /* 肉鸽不带局外魔符 */
     return RuneFx.build(PlayerState.equippedOf(name));
@@ -1106,7 +1107,7 @@ const Battle = (function () {
         : 0);
     const starK = (typeof starMult === 'function') ? starMult(stars) : 1;
     /* 魔符装备增益：生命 / 攻击各自按百分比加成（在星级之后乘） */
-    const runeFxTmp = buildRuneFx(side, tpl.name);
+    const runeFxTmp = buildRuneFx(side, tpl.name, tpl.runeRecs);
     const runeHpK = 1 + (runeFxTmp.hpPct || 0) / 100;
     const runeAtkK = 1 + (runeFxTmp.atkPct || 0) / 100;
     return {
@@ -1295,8 +1296,18 @@ const Battle = (function () {
     const a = pick(d => d.elements[0] === 'ancient' && d.elements[1] === 'holy', 0);
     const b = pick(d => d.elements[0] === 'ancient' && d.elements[1] === 'earth', 1);
     const c = pick(d => d.elements[0] === 'overlord', 2);
-    return [a, b, c].map(d => ({
-      name: d.name, title: '', level: maxLv, forceSkillLv: 6, forceStars: 0,
+    const allyList = (allies || []).filter(x => x.side === 'ally');
+    const myStars = allyList.reduce((m, x) => Math.max(m, x.stars || 0), 0);
+    const recOf = (i) => {
+      if (typeof PlayerState === 'undefined' || !PlayerState.equippedOf) return null;
+      const a = allyList[i];
+      if (!a) return null;
+      const recs = PlayerState.equippedOf(a.name).filter(Boolean);
+      return recs.length ? recs : null;
+    };
+    return [a, b, c].map((d, i) => ({
+      name: d.name, title: '', level: maxLv, forceSkillLv: 6, forceStars: myStars,
+      runeRecs: recOf(i),                       /* 与我方同位置的魔符配置一致 */
       elements: d.elements.slice(), crit: 10, avatarUrl: d.avatar
     }));
   }

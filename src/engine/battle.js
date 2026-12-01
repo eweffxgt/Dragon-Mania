@@ -921,7 +921,46 @@ const Battle = (function () {
     }
   }
 
+  /* 地狱模式固定出招表：按位置 + 回合数决定用哪个元素的技能
+   *   1 号位：神圣 / 古代 交替（第 1 回合神圣）
+   *   2 号位：大地 / 古代 交替（第 1 回合大地）
+   *   3 号位：永远霸主 */
+  const HELL_AI = {
+    0: ['holy', 'ancient'],
+    1: ['earth', 'ancient'],
+    2: ['overlord']
+  };
+
+  function hellPick(st, actor) {
+    const seq = HELL_AI[actor.slot];
+    if (!seq) return null;
+    const el = seq[(Math.max(1, st.round) - 1) % seq.length];
+    const foes = tauntedFoes(st, actor) || aliveOf(st, other(actor.side));
+    const allies = aliveOf(st, actor.side);
+    if (!foes.length) return null;
+
+    const sk = (actor.skills || []).filter((x) => x.element === el)[0];
+    if (!sk) return null;
+
+    if (sk.side === 'enemy') {
+      /* 攻击型：挑伤害期望最高的目标 */
+      let best = foes[0], bestScore = -1;
+      foes.forEach((f) => {
+        const sc = elementMatchup(sk.element, f.element) * (2 - f.hp / f.maxHp);
+        if (sc > bestScore) { bestScore = sc; best = f; }
+      });
+      return { skill: sk, target: best };
+    }
+    /* 辅助型：血最少的友军 */
+    const weakest = allies.reduce((a, b) => (a.hp / a.maxHp < b.hp / b.maxHp ? a : b));
+    return { skill: sk, target: weakest };
+  }
+
   function autoChoose(st, actor) {
+    if (battleMode === 'hell' && actor.side === 'enemy') {
+      const forced = hellPick(st, actor);
+      if (forced) return forced;
+    }
     const allies = aliveOf(st, actor.side);
     const foes = tauntedFoes(st, actor) || aliveOf(st, other(actor.side));
     if (!foes.length) return { skill: actor.skills[0], target: actor };

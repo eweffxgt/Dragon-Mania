@@ -198,6 +198,18 @@
     if (b && b.parentNode) b.parentNode.removeChild(b);
   }
 
+  let battleMode = 'classic';
+
+  function showMode() {
+    ['menuScreen', 'subScreen', 'selectScreen', 'manageScreen', 'levelScreen',
+     'starScreen', 'skillScreen', 'runeScreen', 'guideScreen'].forEach(function (id) {
+      const n = el(id);
+      if (n) n.classList.add('hidden');
+    });
+    const scr = el('modeScreen');
+    if (scr) scr.classList.remove('hidden');
+  }
+
   function startBattle(team) {
     hideMenu();
     const sub = el('subScreen');
@@ -218,7 +230,7 @@
     if (ss) ss.classList.add('hidden');
     removeBoot();
     UI.clearOverlay();
-    Battle.init(team);
+    Battle.init(team, battleMode);
     battleStarted = true;
   }
 
@@ -350,7 +362,7 @@
     if (fight) {
       fight.addEventListener('click', function () {
         Sfx.select();
-        Select.open();          /* 先选阵容，再进战斗 */
+        showMode();             /* 先进模式选择，再选阵容 */
       });
     }
     if (manage) {
@@ -413,6 +425,20 @@
     Manage.onClose = showMenu;
     Select.bind();
     Select.onConfirm = function (team) { startBattle(team); };
+
+    /* 三个模式热区 */
+    const modeMap = { modeClassic: 'classic', modeRogue: 'rogue', modeHell: 'hell' };
+    Object.keys(modeMap).forEach(function (id) {
+      const btn = el(id);
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        Sfx.select();
+        battleMode = modeMap[id];
+        Select.open();
+      });
+    });
+    const modeBack = el('modeBack');
+    if (modeBack) modeBack.addEventListener('click', function () { Sfx.click(); showMenu(); });
     Select.onClose = showMenu;
     LevelUp.bind();
     LevelUp.onGrowth = function (act, label, char) { openGrowth(act, label, char); };

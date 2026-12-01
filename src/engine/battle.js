@@ -677,7 +677,7 @@ const Battle = (function () {
     await sleep(140);
 
     /* 对手龙的攻击有 20% 概率落空 */
-    if (actor.side === 'enemy' && toFoe && rnd() < ENEMY_RULES.missChance) {
+    if (actor.side === 'enemy' && toFoe && battleMode !== 'hell' && rnd() < ENEMY_RULES.missChance) {
       UI.floatText(target.uid, 'MISS', 'status');
       UI.log('　' + nameHtml(actor) + ' 的攻击落空了，没有命中 ' + nameHtml(target) + '！', 'log-status');
       await sleep(420);
@@ -760,6 +760,13 @@ const Battle = (function () {
   /* ================= 回合流程 ================= */
   /* 车轮战：敌方永不停歇，只有我方全灭才会结束 */
   function checkEnd(st) {
+    /* 地狱/肉鸽：敌方全灭也算结束 */
+    if (battleMode === 'hell' && aliveOf(st, 'enemy').length === 0) {
+      st.over = true;
+      st.phase = 'over';
+      st.result = 'win';
+      return true;
+    }
     const allyAlive = aliveOf(st, 'ally').length > 0;
     if (allyAlive) return false;
     st.over = true;
@@ -1018,7 +1025,16 @@ const Battle = (function () {
     st.settled = true;
     st.phase = 'over';
     st.kills = kills;
-    st.reward = kills * KILL_REWARD;
+    if (battleMode === 'hell') {
+      const foesLeft = st.chars.filter((c) => c.side === 'enemy' && c.alive).length;
+      const won = foesLeft === 0;
+      st.result = won ? 'win' : 'lose';
+      st.reward = won ? 5000000 : 0;
+    } else if (battleMode === 'rogue') {
+      st.reward = kills * 20000;
+    } else {
+      st.reward = kills * KILL_REWARD;
+    }
     if (typeof PlayerState !== 'undefined' && st.reward > 0) {
       PlayerState.wallet.gold += st.reward;
       PlayerState.save();
@@ -1057,7 +1073,7 @@ const Battle = (function () {
       var lvMap = PlayerState.entry(name, lv).skills || {};
       return skillsOfLevels(elements, lvMap, 0);
     }
-    var auto = Math.max(0, Math.min(6, Math.floor(lv / 15)));
+    var auto = (lv < 0) ? 6 : Math.max(0, Math.min(6, Math.floor(lv / 15)));
     return skillsOfLevels(elements, null, auto);
   }
 
@@ -1077,9 +1093,11 @@ const Battle = (function () {
       ? curveStats(lv, base && base.hp100, base && base.atk100)
       : null;
     /* 升星倍率：只作用于我方角色（攻击和生命上限同乘） */
-    const stars = (side === 'ally' && typeof PlayerState !== 'undefined')
-      ? (PlayerState.entry(tpl.name, tpl.level).stars || 0)
-      : 0;
+    const stars = tpl.forceStars != null
+      ? tpl.forceStars
+      : ((side === 'ally' && typeof PlayerState !== 'undefined')
+        ? (PlayerState.entry(tpl.name, tpl.level).stars || 0)
+        : 0);
     const starK = (typeof starMult === 'function') ? starMult(stars) : 1;
     /* 魔符装备增益：生命 / 攻击各自按百分比加成（在星级之后乘） */
     const runeFxTmp = buildRuneFx(side, tpl.name);
@@ -1101,7 +1119,7 @@ const Battle = (function () {
       hp: cs ? Math.round(cs.hp * starK * runeHpK) : tpl.hp,
       atk: cs ? Math.round(cs.atk * starK * runeAtkK) : tpl.atk,
       crit: tpl.crit == null ? 10 : tpl.crit,
-      skills: buildSkillCards(elements, side, lv, tpl.name),
+      skills: buildSkillCards(elements, side, tpl.forceSkillLv != null ? -1 : lv, tpl.name),
       runeFx: runeFxTmp,
       runeMute: false,
       form: form,                  /* 昭晦龙：yang / yin */
@@ -1122,6 +1140,25 @@ const Battle = (function () {
   function enemyLevelOf(index) {
     var lv = WAVE_LEVEL * Math.ceil(index / WAVE_STEP);
     return Math.min(200, Math.max(1, lv));
+  }
+
+  /* 地狱模式：三号位固定元素，等级 = 我方最高等级，技能满级、0 星、无魔符 */
+  function hellEnemyTpls(allies) {
+    const dex = (typeof GUIDE_DEX !== 'undefined') ? GUIDE_DEX.filter(d => !d.locked) : [];
+    let maxLv = 1;
+    allies.forEach(a => { if (a.side === 'ally' && a.level > maxLv) maxLv = a.level; });
+    const pick = (pred, fb) => {
+      const list = dex.filter(pred);
+      const src = list.length ? list : [dex[fb % dex.length]];
+      return src[Math.floor(rnd() * src.length) % src.length] || dex[0];
+    };
+    const a = pick(d => d.elements[0] === 'ancient' && d.elements[1] === 'holy', 0);
+    const b = pick(d => d.elements[0] === 'ancient' && d.elements[1] === 'earth', 1);
+    const c = pick(d => d.elements[0] === 'overlord', 2);
+    return [a, b, c].map(d => ({
+      name: d.name, title: '', level: maxLv, forceSkillLv: 6, forceStars: 0,
+      elements: d.elements.slice(), crit: 10, avatarUrl: d.avatar
+    }));
   }
 
   function randomEnemyTpl(index) {
@@ -1147,6 +1184,7 @@ const Battle = (function () {
   /* 补位：同一个槽位换成新的敌人，返回新角色 */
   async function respawn(st, dead) {
     if (st.over || st.token !== token) return;
+    if (battleMode === 'hell' || battleMode === 'rogue') return;   /* 这两个模式不补位 */
     spawned += 1;
     kills += 1;
     st.kills = kills;
@@ -1169,9 +1207,11 @@ const Battle = (function () {
 
   /* 玩家当前阵容（由角色选择界面传入，不传就沿用上一次 / 默认队伍） */
   let teamTpls = null;
+  let battleMode = 'classic';
 
-  function init(team) {
+  function init(team, mode) {
     token += 1;
+    battleMode = mode || 'classic';
     resolver = null;
 
     if (team && team.length) {
@@ -1192,8 +1232,13 @@ const Battle = (function () {
     /* 敌方开局 3 个都是 10 级（第 1~3 个上场的敌人） */
     spawned = 3;
     kills = 0;
-    for (let i = 0; i < 3; i++) {
-      chars.push(makeChar(randomEnemyTpl(i + 1), 'enemy', i));
+    if (battleMode === 'hell') {
+      const hellTpls = hellEnemyTpls(chars);
+      for (let i = 0; i < 3; i++) chars.push(makeChar(hellTpls[i], 'enemy', i));
+    } else {
+      for (let i = 0; i < 3; i++) {
+        chars.push(makeChar(randomEnemyTpl(i + 1), 'enemy', i));
+      }
     }
 
     const byUid = {};

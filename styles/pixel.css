@@ -1856,3 +1856,21 @@ button { font-family: inherit; }
   outline: none;
 }
 .egg-input:focus { border-color: #fef22e; }
+
+/* ================= 战斗模式选择 ================= */
+.mode-screen { background: #2a0812; }
+.mode-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.mode-hot {
+  position: absolute;
+  top: 12.4%;
+  width: 23.2%;
+  height: 71.8%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.mode-hot:active { background: rgba(255, 191, 41, 0.14); }
+#modeRogue { left: 7.3%; }
+#modeClassic { left: 38.4%; }
+#modeHell { left: 69.5%; }

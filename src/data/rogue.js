@@ -10,7 +10,7 @@
  *   金币 2 万 / 敌
  * ========================================================= */
 const ROGUE = {
-  START_LEVEL: 10,   /* 我方初始等级 */
+  START_LEVEL: 20,   /* 我方初始等级 */
   MAX_ENEMIES: 120,
   EXP_PER_LEVEL: 3,
   ENEMY_PER_STEP: 6,

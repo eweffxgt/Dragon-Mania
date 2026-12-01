@@ -1313,11 +1313,26 @@ const Battle = (function () {
       const lv = 6;   /* 固定按 6 级强度 */
       const sk = skillsOfLevels([card.element], null, lv)[0];
       if (sk && sk.ops) {
+        /* 参照角色：我方血量最高的那个（护盾按它的攻击算，上限按它的生命算） */
+        const ref = allies.reduce((a, b) => (b.maxHp > a.maxHp ? b : a), allies[0]);
         allies.forEach((c) => {
           sk.ops.forEach((op) => {
             if (op.op !== 'status') return;
             if (op.id === 'taunt') return;   /* 坚韧不拔去掉嘲讽 */
-            applyStatus(c, Object.assign({}, op, { turns: card.turns, casterUid: c.uid }));
+            const def = Object.assign({}, op);
+            def.turns = card.turns;
+            def.casterUid = ref.uid;
+            /* 显式算出数值，别再依赖内部按施法者攻击推算（肉鸽里会算成 0） */
+            const base = (op.unit === 'hp' || op.id === 'maxhp_up' || op.id === 'regen')
+              ? ref.maxHp : ref.atk;
+            const k = (op.k == null ? 0 : op.k);
+            const v = Math.max(1, Math.round(base * k));
+            if (op.id === 'shield' || op.id === 'guard' || op.id === 'regen' ||
+                op.id === 'maxhp_up' || op.id === 'poison' || op.id === 'burn') {
+              def.value = v;
+            }
+            if (op.id === 'maxhp_up') def.hpAdd = v;
+            applyStatus(c, def);
           });
         });
         UI.refresh(st);

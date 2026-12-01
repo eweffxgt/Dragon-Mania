@@ -211,6 +211,8 @@
   }
 
   function startBattle(team) {
+    const _ms = el('modeScreen');
+    if (_ms) _ms.classList.add('hidden');   /* 别让模式界面盖在战斗上 */
     hideMenu();
     const sub = el('subScreen');
     if (sub) sub.classList.add('hidden');

@@ -147,6 +147,8 @@ const Select = (function () {
 
   /* ---------- 开关 ---------- */
   function open() {
+    var ms = document.getElementById('modeScreen');
+    if (ms) ms.classList.add('hidden');
     picks = [];
     asking = false;
     hideConfirm();

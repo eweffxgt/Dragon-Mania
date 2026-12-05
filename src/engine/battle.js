@@ -684,7 +684,7 @@ const Battle = (function () {
     await sleep(140);
 
     /* 对手龙的攻击有 20% 概率落空 */
-    if (actor.side === 'enemy' && toFoe && battleMode !== 'hell' && rnd() < ENEMY_RULES.missChance) {
+    if (actor.side === 'enemy' && toFoe && rnd() < ENEMY_RULES.missChance) {
       UI.floatText(target.uid, 'MISS', 'status');
       UI.log('　' + nameHtml(actor) + ' 的攻击落空了，没有命中 ' + nameHtml(target) + '！', 'log-status');
       await sleep(420);
@@ -768,12 +768,6 @@ const Battle = (function () {
   /* 车轮战：敌方永不停歇，只有我方全灭才会结束 */
   function checkEnd(st) {
     /* 地狱/肉鸽：敌方全灭也算结束 */
-    if (battleMode === 'hell' && aliveOf(st, 'enemy').length === 0) {
-      st.over = true;
-      st.phase = 'over';
-      st.result = 'win';
-      return true;
-    }
     const allyAlive = aliveOf(st, 'ally').length > 0;
     if (allyAlive) return false;
     st.over = true;
@@ -964,10 +958,7 @@ const Battle = (function () {
   }
 
   function autoChoose(st, actor) {
-    if (battleMode === 'hell' && actor.side === 'enemy') {
-      const forced = hellPick(st, actor);
-      if (forced) return forced;
-    }
+    /* 地狱已改为与经典同一套 AI，不再强制出招 */
     const allies = aliveOf(st, actor.side);
     const foes = tauntedFoes(st, actor) || aliveOf(st, other(actor.side));
     if (!foes.length) return { skill: actor.skills[0], target: actor };
@@ -1072,10 +1063,8 @@ const Battle = (function () {
     st.phase = 'over';
     st.kills = kills;
     if (battleMode === 'hell') {
-      const foesLeft = st.chars.filter((c) => c.side === 'enemy' && c.alive).length;
-      const won = foesLeft === 0;
-      st.result = won ? 'win' : 'lose';
-      st.reward = won ? 5000000 : 0;
+      /* 有补位就没有「全灭敌方」，奖励改为按击杀数结算：每个 5 万 */
+      st.reward = kills * 50000;
     } else if (battleMode === 'rogue') {
       st.reward = kills * 20000;
     } else {
@@ -1380,12 +1369,16 @@ const Battle = (function () {
     if (!dex) return null;
     var pick = dex[Math.floor(rnd() * dex.length) % dex.length];
     var rlv = ROGUE.enemyLevelOf(index);
+    var isRogue = battleMode === 'rogue';
+    var isHell = battleMode === 'hell';
     return {
       name: pick.name,
       title: '',
-      level: battleMode === 'rogue' ? rlv : enemyLevelOf(index),
-      forceStars: battleMode === 'rogue' ? 0 : undefined,
-      rogueSkillLv: battleMode === 'rogue' ? ROGUE.enemySkillLv(rlv) : undefined,
+      level: isRogue ? rlv : (isHell ? hellLevel : enemyLevelOf(index)),
+      forceStars: (isRogue || isHell) ? 0 : undefined,
+      forceSkillLv: isHell ? 6 : undefined,
+      runeRecs: null,
+      rogueSkillLv: isRogue ? ROGUE.enemySkillLv(rlv) : undefined,
       elements: pick.elements.slice(),
       crit: 10,
       avatarUrl: pick.avatar
@@ -1402,7 +1395,7 @@ const Battle = (function () {
     spawned += 1;
     kills += 1;
     st.kills = kills;                                               /* 先记账，肉鸽/地狱也要算击杀 */
-    if (battleMode === 'hell') return;                               /* 地狱：不补位，三敌打完就结束 */
+    /* 地狱也有补位，规则与经典一致 */
     if (battleMode === 'rogue') {
       await rogueOnKill(st);                                          /* 肉鸽：加经验、可能升级 */
       if (st.over || st.token !== token) return;                      /* 打通 30 个就结束，否则继续补位 */
@@ -1427,6 +1420,7 @@ const Battle = (function () {
   /* 玩家当前阵容（由角色选择界面传入，不传就沿用上一次 / 默认队伍） */
   let teamTpls = null;
   let battleMode = 'classic';
+  let hellLevel = 1;
   let rogueExp = 0;
   let rogueLevel = 5;
 
@@ -1456,8 +1450,11 @@ const Battle = (function () {
     spawned = 3;
     kills = 0;
     if (battleMode === 'hell') {
-      const hellTpls = hellEnemyTpls(chars);
-      for (let i = 0; i < 3; i++) chars.push(makeChar(hellTpls[i], 'enemy', i));
+      /* 地狱 = 经典规则 + 敌人等级始终等于我方平均等级、技能满级、0 星无魔符 */
+      const allies = chars.filter((c) => c.side === 'ally');
+      const sum = allies.reduce((a, c) => a + (c.level || 1), 0);
+      hellLevel = Math.max(1, Math.round(sum / Math.max(1, allies.length)));
+      for (let i = 0; i < 3; i++) chars.push(makeChar(randomEnemyTpl(i + 1), 'enemy', i));
     } else {
       for (let i = 0; i < 3; i++) {
         chars.push(makeChar(randomEnemyTpl(i + 1), 'enemy', i));

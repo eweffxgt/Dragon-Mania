@@ -2015,3 +2015,10 @@ button { font-family: inherit; }
 .cards > .card {
   flex: 0 0 calc((100% - 16.8px) / 3);
 }
+
+/* 头像统一 51x57（1:1，不做缩放） */
+.g-ava.sprite, .m-ava-img.sprite, .avatar-img.sprite, .sprite.sel-cell-ava {
+  width: 51px !important;
+  height: 57px !important;
+  image-rendering: pixelated;
+}

@@ -40,7 +40,7 @@ const Select = (function () {
       var ch = picks[i];
       html += '<div class="sel-win' + (ch ? '' : ' empty') + '" style="left:' + w.x +
               'px;top:' + w.y + 'px;width:' + w.w + 'px;height:' + w.h + 'px;">';
-      html += '<img class="sel-full" src="' + (ch ? ch.full : GUIDE_BLANK_FULL) + '" alt="">';
+      html += spriteTag('full', (ch ? ch.full : GUIDE_BLANK_FULL), 'sel-full');
       if (ch) {
         html += '<div class="sel-name">' + ch.name + '</div>';
       } else if (i === picks.length) {
@@ -58,8 +58,7 @@ const Select = (function () {
       html += '<button type="button" class="sel-cell' + (used ? ' used' : '') + '"' +
               ' data-name="' + c.name + '" title="' + c.name + '"' +
               ' style="width:' + CELL_W + 'px;">' +
-              '<img src="' + c.avatar + '" alt="" style="width:' + AVA_W +
-              'px;height:' + AVA_H + 'px;">' +
+              spriteTag('avatar', c.avatar, '', 'width:' + AVA_W + 'px;height:' + AVA_H + 'px') +
               (used ? '<i class="sel-mark">✓</i>' : '') +
               '</button>';
     });

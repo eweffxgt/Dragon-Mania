@@ -1997,3 +1997,16 @@ button { font-family: inherit; }
   height: 100%;
   max-width: none;
 }
+
+/* ================= 精灵图裁切 ================= */
+.sprite {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+.sprite img {
+  display: block;
+  max-width: none;
+  image-rendering: pixelated;
+  image-rendering: -webkit-optimize-contrast;
+}

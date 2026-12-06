@@ -101,12 +101,12 @@ const LevelUp = (function () {
     /* 全身图 */
     html += '<div class="m-body" style="left:' + BODY.x + 'px;top:' + BODY.y +
             'px;width:' + BODY.w + 'px;height:' + BODY.h + 'px;">' +
-            '<img class="m-full" src="' + current.full + '" alt=""></div>';
+            spriteTag('full', current.full, 'm-full') + '</div>';
 
     /* 头像 + 名字 */
     html += '<div class="m-ava" style="left:' + AVA.x + 'px;top:' + AVA.y +
             'px;width:' + AVA.w + 'px;height:' + AVA.h + 'px;">' +
-            '<img class="m-ava-img" src="' + current.avatar + '" alt="">' +
+            spriteTag('avatar', current.avatar, 'm-ava-img') +
             '<div class="m-name">' + current.name + '</div></div>';
 
     /* 四个按钮 */

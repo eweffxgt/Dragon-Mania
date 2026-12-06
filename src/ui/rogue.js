@@ -72,7 +72,7 @@ const RogueUI = (function () {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'rogue-target';
-      b.innerHTML = '<img src="' + (c.avatarUrl || '') + '" alt=""><span>' + c.name + '</span>' +
+      b.innerHTML = spriteTag('avatar', c.avatarUrl, '', 'width:58px;height:65px') + '<span>' + c.name + '</span>' +
         '<em>Lv.' + c.level + '</em>';
       b.addEventListener('click', function () {
         if (typeof Sfx !== 'undefined' && Sfx.select) Sfx.select();

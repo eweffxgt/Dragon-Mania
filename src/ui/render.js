@@ -95,7 +95,7 @@ const UI = (function () {
     el.title = c.title + '　' + tip;
 
     const avatar = c.avatarUrl
-      ? '<img class="avatar-img" src="' + c.avatarUrl + '" alt="' + c.name + '">'
+      ? spriteTag('avatar', c.avatarUrl, 'avatar-img')
       : '<canvas class="avatar" width="64" height="64"></canvas>';
 
     const iconOf = (eid, extraCls) => {

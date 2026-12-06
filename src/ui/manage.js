@@ -55,13 +55,13 @@ const Manage = (function () {
       /* 全身图 */
       html += '<div class="m-body" style="left:' + wx + 'px;top:' + BODY_Y +
               'px;width:' + WIN_W + 'px;height:' + BODY_H + 'px;">';
-      html += '<img class="m-full" src="' + (d ? d.full : GUIDE_BLANK_FULL) + '" alt="">';
+      html += spriteTag('full', (d ? d.full : GUIDE_BLANK_FULL), 'm-full');
       html += '</div>';
 
       /* 头像 + 名字 */
       html += '<div class="m-ava" style="left:' + wx + 'px;top:' + AVA_Y +
               'px;width:' + AVA_W + 'px;height:' + AVA_H + 'px;">';
-      html += '<img class="m-ava-img" src="' + (d ? d.avatar : GUIDE_BLANK_AVATAR) + '" alt="">';
+      html += spriteTag('avatar', (d ? d.avatar : GUIDE_BLANK_AVATAR), 'm-ava-img');
       if (d) html += '<div class="m-name">' + d.name + '</div>';
       html += '</div>';
 

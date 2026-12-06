@@ -60,7 +60,7 @@ const Guide = (function () {
       /* 窗口：头像 + 底部名字条（和战斗界面同一套样式） */
       html += '<div class="g-slot" style="left:' + p.l + 'px;top:' + p.t +
               'px;width:' + p.w + 'px;height:' + p.h + 'px;">';
-      html += '<img class="g-ava" src="' + (d ? d.avatar : GUIDE_BLANK_AVATAR) + '" alt="">';
+      html += spriteTag('avatar', (d ? d.avatar : GUIDE_BLANK_AVATAR), 'g-ava');
       if (d) html += '<div class="g-name">' + d.name + '</div>';
       html += '</div>';
 

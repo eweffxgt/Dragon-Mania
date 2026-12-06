@@ -51,7 +51,14 @@ const GUIDE_DEX = [
   { name: '昭晦龙', elements: ['ancient', 'holy', 'overlord'],
     avatar: 'assets/avatars/zhaohui_yang.png', full: 'assets/full/zhaohui_yang.png',
     avatarYin: 'assets/avatars/zhaohui_yin.png', fullYin: 'assets/full/zhaohui_yin.png',
-    level: 10, locked: 'zhaohui' }
+    level: 10, locked: 'zhaohui' },
+  { name: '烈焰龙', elements: ['fire'], avatar: 'assets/avatars/lieyan.png', full: 'assets/full/lieyan.png', level: 10 },
+  { name: '微风龙', elements: ['breeze'], avatar: 'assets/avatars/weifeng.png', full: 'assets/full/weifeng.png', level: 10 },
+  { name: '烟雾龙', elements: ['breeze', 'fire'], avatar: 'assets/avatars/yanwu.png', full: 'assets/full/yanwu.png', level: 10 },
+  { name: '莫莫图龙', elements: ['ancient', 'water', 'earth'], avatar: 'assets/avatars/momotu.png', full: 'assets/full/momotu.png', level: 10 },
+  { name: '波维利龙', elements: ['ancient', 'earth', 'breeze'], avatar: 'assets/avatars/bowili.png', full: 'assets/full/bowili.png', level: 10 },
+  { name: '法利萨龙', elements: ['ancient', 'fire', 'steel'], avatar: 'assets/avatars/falisa.png', full: 'assets/full/falisa.png', level: 10 },
+  { name: '雾焰龙', elements: ['ancient', 'fire', 'breeze'], avatar: 'assets/avatars/wuyan.png', full: 'assets/full/wuyan.png', level: 10 }
 ];
 
 const GUIDE_BLANK_AVATAR = 'assets/avatars/blank.png';

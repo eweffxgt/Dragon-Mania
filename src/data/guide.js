@@ -9,11 +9,35 @@
  * ========================================================= */
 const GUIDE_PER_PAGE = 16;
 
+/* 图鉴/管理/选人的展示顺序：按主元素优先级 */
+const ELEMENT_RANK = ['ancient', 'overlord', 'holy', 'fire', 'breeze', 'earth',
+                      'water', 'grass', 'steel', 'light', 'dark', 'void'];
+
+function elementRankOf(d) {
+  if (!d || !d.elements || !d.elements.length) return 99;
+  for (var i = 0; i < ELEMENT_RANK.length; i++) {
+    if (d.elements.indexOf(ELEMENT_RANK[i]) >= 0) return i;
+  }
+  return 99;
+}
+
+/* 可见角色列表：先按元素排序，未解锁的彩蛋角色被过滤，解锁后置顶 */
+function guideSort(list) {
+  var arr = list.slice();
+  arr.sort(function (a, b) {
+    var ra = elementRankOf(a), rb = elementRankOf(b);
+    if (ra !== rb) return ra - rb;
+    return 0;   /* 同元素保持原有顺序 */
+  });
+  return arr;
+}
+
 /* 可见角色列表：未解锁的彩蛋角色被过滤，解锁后排到第一位 */
 function GUIDE_LIST() {
   var unlocked = (typeof PlayerState !== 'undefined' && PlayerState.isUnlocked)
     ? PlayerState.isUnlocked('zhaohui') : false;
   var list = GUIDE_DEX.filter(function (d) { return !d.locked || unlocked; });
+  list = guideSort(list);
   if (unlocked) {
     var first = list.filter(function (d) { return d.locked; });
     var rest = list.filter(function (d) { return !d.locked; });

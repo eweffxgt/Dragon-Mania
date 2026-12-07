@@ -22,14 +22,13 @@ function spriteTagFull(path, cls, extraStyle) {
     (extraStyle || '') + '"></span>';
 }
 
-/* 头像：外层裁切 + 内层整图按格子数放大，浏览器只做一次缩放（和合并前一致） */
+/* 头像：外层裁切 + 内层整图用 left/top 百分比定位（不用 transform，避免图层被降采样） */
 function spriteTag(kind, path, cls, extraStyle) {
   if (kind === 'full') return spriteTagFull(path, cls, extraStyle);
   var a = SPRITE.AVATAR, name = spriteName(path), pos = SPRITE.avatar[name] || SPRITE.avatar.blank || [0, 0];
-  var tx = pos[0] * 100 / a.cols, ty = pos[1] * 100 / a.rows;
-  return '<span class="sprite ' + (cls || '') + '" style="' +
-    (extraStyle || '') + '">' +
-    '<img src="' + a.url + '" alt="" style="width:' + a.cols * 100 + '%;height:' + a.rows * 100 +
-    '%;transform:translate(-' + tx + '%,-' + ty + '%)">' +
+  return '<span class="sprite ' + (cls || '') + '" style="' + (extraStyle || '') + '">' +
+    '<img src="' + a.url + '" alt="" style="' +
+    'width:' + a.cols * 100 + '%;height:' + a.rows * 100 + '%;' +
+    'left:' + (-pos[0] * 100) + '%;top:' + (-pos[1] * 100) + '%">' +
     '</span>';
 }

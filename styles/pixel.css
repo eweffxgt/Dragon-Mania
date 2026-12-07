@@ -2019,8 +2019,12 @@ button { font-family: inherit; }
 /* 头像 canvas：铺满格子（与合并前 img width:100% 完全一致） */
 canvas.sprite-ava {
   display: block;
-  width: 100% !important;
-  height: 100% !important;
+  max-width: none;
+}
+/* 图鉴格、管理小头像：铺满格子 */
+.g-cell canvas.sprite-ava, .m-ava canvas.sprite-ava {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 

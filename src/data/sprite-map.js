@@ -25,14 +25,14 @@ function spriteName(path) {
 /* 全身：与头像同一套机制——从精灵图 1:1 裁到 canvas，CSS 缩放显示 */
 function spriteTagFull(path, cls, extraStyle) {
   return '<canvas class="sprite-full ' + (cls || '') + '" data-full="' + spriteName(path) + '" ' +
-    'width="208" height="208" style="' + (extraStyle || '') + '"></canvas>';
+    'width="300" height="300" style="' + (extraStyle || '') + '"></canvas>';
 }
 
 /* 头像：裁到 canvas（1:1），由 CSS 缩放，等同合并前的独立 img */
 function spriteTag(kind, path, cls, extraStyle) {
   if (kind === 'full') return spriteTagFull(path, cls, extraStyle);
   return '<canvas class="sprite-ava ' + (cls || '') + '" data-ava="' + spriteName(path) + '" ' +
-    'width="108" height="120" style="' + (extraStyle || '') + '"></canvas>';
+    'width="144" height="160" style="' + (extraStyle || '') + '"></canvas>';
 }
 
 (function initFullSheet() {
@@ -46,7 +46,7 @@ function spriteTag(kind, path, cls, extraStyle) {
       var pos = spritePos('full', cv.getAttribute('data-full'));
       var ctx = cv.getContext('2d');
       if (!ctx) continue;
-      ctx.drawImage(img, pos[0] * 208, pos[1] * 208, 208, 208, 0, 0, 208, 208);
+      ctx.drawImage(img, pos[0] * 300, pos[1] * 300, 300, 300, 0, 0, 300, 300);
       cv.setAttribute('data-painted', '1');
     }
   }
@@ -68,7 +68,7 @@ function spriteTag(kind, path, cls, extraStyle) {
       var ctx = cv.getContext('2d');
       if (!ctx) continue;
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, pos[0] * 108, pos[1] * 120, 108, 120, 0, 0, 108, 120);
+      ctx.drawImage(img, pos[0] * 144, pos[1] * 160, 144, 160, 0, 0, 144, 160);
       cv.setAttribute('data-painted', '1');
     }
   }

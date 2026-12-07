@@ -13,21 +13,26 @@ const GUIDE_PER_PAGE = 16;
 const ELEMENT_RANK = ['ancient', 'overlord', 'holy', 'fire', 'breeze', 'earth',
                       'water', 'grass', 'steel', 'light', 'dark', 'void'];
 
-function elementRankOf(d) {
-  if (!d || !d.elements || !d.elements.length) return 99;
-  for (var i = 0; i < ELEMENT_RANK.length; i++) {
-    if (d.elements.indexOf(ELEMENT_RANK[i]) >= 0) return i;
-  }
-  return 99;
+function rankOfEl(el) {
+  var i = ELEMENT_RANK.indexOf(el);
+  return i < 0 ? 99 : i;
 }
 
-/* 可见角色列表：先按元素排序，未解锁的彩蛋角色被过滤，解锁后置顶 */
+/* 逐位比较：第一元素相同比第二，第二相同比第三 */
+function elemKey(d) {
+  var e = (d && d.elements) || [];
+  return [rankOfEl(e[0]), rankOfEl(e[1]), rankOfEl(e[2])];
+}
+
+/* 可见角色列表：按元素逐位排序 */
 function guideSort(list) {
   var arr = list.slice();
   arr.sort(function (a, b) {
-    var ra = elementRankOf(a), rb = elementRankOf(b);
-    if (ra !== rb) return ra - rb;
-    return 0;   /* 同元素保持原有顺序 */
+    var ka = elemKey(a), kb = elemKey(b);
+    for (var i = 0; i < 3; i++) {
+      if (ka[i] !== kb[i]) return ka[i] - kb[i];
+    }
+    return 0;
   });
   return arr;
 }

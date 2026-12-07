@@ -32,7 +32,7 @@ function spriteTagFull(path, cls, extraStyle) {
 function spriteTag(kind, path, cls, extraStyle) {
   if (kind === 'full') return spriteTagFull(path, cls, extraStyle);
   return '<canvas class="sprite-ava ' + (cls || '') + '" data-ava="' + spriteName(path) + '" ' +
-    'width="51" height="57" style="' + (extraStyle || '') + '"></canvas>';
+    'width="144" height="160" style="' + (extraStyle || '') + '"></canvas>';
 }
 
 (function initSheets() {
@@ -47,7 +47,7 @@ function spriteTag(kind, path, cls, extraStyle) {
       var ctx = cv.getContext('2d');
       if (!ctx) continue;
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, pos[0] * 51, pos[1] * 57, 51, 57, 0, 0, 51, 57);
+      ctx.drawImage(img, pos[0] * 144, pos[1] * 160, 144, 160, 0, 0, 144, 160);
       cv.setAttribute('data-painted', '1');
     }
   }

@@ -1,10 +1,20 @@
-/* 自动生成：头像 51x57 原样 1:1；全身 300px 百分比裁切 */
+/* 自动生成：精灵图行列顺序（运行时按名字算坐标，避免映射错位） */
 const SPRITE = {
-  AVATAR: { url: 'assets/avatar-sheet.png', cols: 7, rows: 5, cw: 51, ch: 57 },
+  AVATAR: { url: 'assets/avatar-sheet.png', cols: 7, rows: 5 },
   FULL: { url: 'assets/full-sheet.png', cols: 6, rows: 6 },
-  avatar: {"aoya":[0,0],"bahajier":[1,0],"blank":[2,0],"bokara":[3,0],"city":[4,0],"enluojia":[5,0],"fulanggeluosi":[6,0],"fuluosike":[0,1],"geluomu":[1,1],"huangjinliuming":[2,1],"kaijiahuan":[3,1],"kusu":[4,1],"ladina":[5,1],"laiske":[6,1],"lieyanweinisi":[0,2],"luzila":[1,2],"migela":[2,2],"nier":[3,2],"prism":[4,2],"suoerdeng":[5,2],"wenqiu":[6,2],"wumubula":[0,3],"yiao":[1,3],"yikesi":[2,3],"zhaohui_yang":[3,3],"zhaohui_yin":[4,3],"zuoerto":[5,3],"lieyan":[6,3],"weifeng":[0,4],"yanwu":[1,4],"momotu":[2,4],"bowili":[3,4],"falisa":[4,4],"wuyan":[5,4]},
-  full: {"aoya":[0,0],"bahajier":[1,0],"blank":[2,0],"bokara":[3,0],"city":[4,0],"enluojia":[5,0],"fulanggeluosi":[0,1],"fuluosike":[1,1],"geluomu":[2,1],"huangjinliuming":[3,1],"kaijiahuan":[4,1],"kusu":[5,1],"ladina":[0,2],"laiske":[1,2],"lieyanweinisi":[2,2],"luzila":[3,2],"migela":[4,2],"nier":[5,2],"prism":[0,3],"suoerdeng":[1,3],"wenqiu":[2,3],"wumubula":[3,3],"yiao":[4,3],"yikesi":[5,3],"zhaohui_yang":[0,4],"zhaohui_yin":[1,4],"zuoerto":[2,4],"lieyan":[3,4],"weifeng":[4,4],"yanwu":[5,4],"momotu":[0,5],"bowili":[1,5],"falisa":[2,5],"wuyan":[3,5]}
+  AVATAR_ORDER: ["aoya", "bahajier", "blank", "bokara", "city", "enluojia", "fulanggeluosi", "fuluosike", "geluomu", "huangjinliuming", "kaijiahuan", "kusu", "ladina", "laiske", "lieyanweinisi", "luzila", "migela", "nier", "prism", "suoerdeng", "wenqiu", "wumubula", "yiao", "yikesi", "zhaohui_yang", "zhaohui_yin", "zuoerto", "lieyan", "weifeng", "yanwu", "momotu", "bowili", "falisa", "wuyan"],
+  FULL_ORDER: ["aoya", "bahajier", "blank", "bokara", "city", "enluojia", "fulanggeluosi", "fuluosike", "geluomu", "huangjinliuming", "kaijiahuan", "kusu", "ladina", "laiske", "lieyanweinisi", "luzila", "migela", "nier", "prism", "suoerdeng", "wenqiu", "wumubula", "yiao", "yikesi", "zhaohui_yang", "zhaohui_yin", "zuoerto", "lieyan", "weifeng", "yanwu", "momotu", "bowili", "falisa", "wuyan"]
 };
+
+/* 名字 -> [列, 行] */
+function spritePos(kind, name) {
+  var order = kind === 'full' ? SPRITE.FULL_ORDER : SPRITE.AVATAR_ORDER;
+  var cols = kind === 'full' ? SPRITE.FULL.cols : SPRITE.AVATAR.cols;
+  var i = order.indexOf(name);
+  if (i < 0) i = order.indexOf('blank');
+  if (i < 0) return [0, 0];
+  return [i % cols, Math.floor(i / cols)];
+}
 
 function spriteName(path) {
   if (!path) return 'blank';
@@ -12,38 +22,28 @@ function spriteName(path) {
   return m ? m[1] : 'blank';
 }
 
-/* 全身：百分比裁切（300px 格子，显示尺寸远小于格子，看不出差别） */
+/* 全身：独立文件（正确优先，文件数 148 -> 175，仍在 200 以内） */
 function spriteTagFull(path, cls, extraStyle) {
-  var name = spriteName(path), f = SPRITE.FULL, pos = SPRITE.full[name] || [0, 0];
-  return '<span class="sprite ' + (cls || '') + '" style="' +
-    'background-image:url(' + f.url + ');' +
-    'background-size:' + (f.cols * 100) + '% ' + (f.rows * 100) + '%;' +
-    'background-position:' + (-pos[0] * 100 / f.cols) + '% ' + (-pos[1] * 100 / f.rows) + '%;' +
-    (extraStyle || '') + '"></span>';
+  var name = spriteName(path);
+  return '<img class="' + (cls || '') + '" src="assets/full/' + name + '.png" alt="" style="' + (extraStyle || '') + '">';
 }
 
-/* 头像：从精灵图里 1:1 裁到 canvas，相当于「一张图里取出单独的图片」，
-   显示时由 CSS 缩放——和以前每张独立 <img> 的渲染完全一致 */
+/* 头像：裁到 canvas（1:1），由 CSS 缩放，等同合并前的独立 img */
 function spriteTag(kind, path, cls, extraStyle) {
   if (kind === 'full') return spriteTagFull(path, cls, extraStyle);
-  var name = spriteName(path);
-  var a = SPRITE.AVATAR;
-  return '<canvas class="sprite-ava ' + (cls || '') + '" data-ava="' + name + '" ' +
+  return '<canvas class="sprite-ava ' + (cls || '') + '" data-ava="' + spriteName(path) + '" ' +
     'width="51" height="57" style="' + (extraStyle || '') + '"></canvas>';
 }
 
-(function initAvatarSheet() {
-  var a = SPRITE.AVATAR;
-  var img = new Image();
-  var ready = false;
+(function initSheets() {
+  var img = new Image(), ready = false;
   function paint() {
     if (!ready) return;
     var list = document.querySelectorAll('canvas.sprite-ava[data-ava]');
     for (var i = 0; i < list.length; i++) {
       var cv = list[i];
       if (cv.getAttribute('data-painted')) continue;
-      var pos = SPRITE.avatar[cv.getAttribute('data-ava')];
-      if (!pos) { cv.setAttribute('data-painted', '1'); continue; }
+      var pos = spritePos('avatar', cv.getAttribute('data-ava'));
       var ctx = cv.getContext('2d');
       if (!ctx) continue;
       ctx.imageSmoothingEnabled = false;
@@ -52,10 +52,7 @@ function spriteTag(kind, path, cls, extraStyle) {
     }
   }
   img.onload = function () { ready = true; paint(); };
-  img.src = a.url;
-  if (window.MutationObserver) {
-    new MutationObserver(paint).observe(document.documentElement, { childList: true, subtree: true });
-  } else {
-    setInterval(paint, 300);
-  }
+  img.src = SPRITE.AVATAR.url;
+  if (window.MutationObserver) new MutationObserver(paint).observe(document.documentElement, { childList: true, subtree: true });
+  else setInterval(paint, 300);
 })();

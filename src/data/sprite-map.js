@@ -22,13 +22,40 @@ function spriteTagFull(path, cls, extraStyle) {
     (extraStyle || '') + '"></span>';
 }
 
-/* 头像：外层裁切 + 内层整图用 left/top 百分比定位（不用 transform，避免图层被降采样） */
+/* 头像：从精灵图里 1:1 裁到 canvas，相当于「一张图里取出单独的图片」，
+   显示时由 CSS 缩放——和以前每张独立 <img> 的渲染完全一致 */
 function spriteTag(kind, path, cls, extraStyle) {
   if (kind === 'full') return spriteTagFull(path, cls, extraStyle);
-  var a = SPRITE.AVATAR, name = spriteName(path), pos = SPRITE.avatar[name] || SPRITE.avatar.blank || [0, 0];
-  return '<span class="sprite ' + (cls || '') + '" style="' + (extraStyle || '') + '">' +
-    '<img src="' + a.url + '" alt="" style="' +
-    'width:' + a.cols * 100 + '%;height:' + a.rows * 100 + '%;' +
-    'left:' + (-pos[0] * 100) + '%;top:' + (-pos[1] * 100) + '%">' +
-    '</span>';
+  var name = spriteName(path);
+  var a = SPRITE.AVATAR;
+  return '<canvas class="sprite-ava ' + (cls || '') + '" data-ava="' + name + '" ' +
+    'width="51" height="57" style="' + (extraStyle || '') + '"></canvas>';
 }
+
+(function initAvatarSheet() {
+  var a = SPRITE.AVATAR;
+  var img = new Image();
+  var ready = false;
+  function paint() {
+    if (!ready) return;
+    var list = document.querySelectorAll('canvas.sprite-ava[data-ava]');
+    for (var i = 0; i < list.length; i++) {
+      var cv = list[i];
+      if (cv.getAttribute('data-painted')) continue;
+      var pos = SPRITE.avatar[cv.getAttribute('data-ava')];
+      if (!pos) { cv.setAttribute('data-painted', '1'); continue; }
+      var ctx = cv.getContext('2d');
+      if (!ctx) continue;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, pos[0] * 51, pos[1] * 57, 51, 57, 0, 0, 51, 57);
+      cv.setAttribute('data-painted', '1');
+    }
+  }
+  img.onload = function () { ready = true; paint(); };
+  img.src = a.url;
+  if (window.MutationObserver) {
+    new MutationObserver(paint).observe(document.documentElement, { childList: true, subtree: true });
+  } else {
+    setInterval(paint, 300);
+  }
+})();

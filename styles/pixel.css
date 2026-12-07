@@ -2016,17 +2016,10 @@ button { font-family: inherit; }
   flex: 0 0 calc((100% - 16.8px) / 3);
 }
 
-/* 头像：黑框 71.8x80.2，内层整图按格子数放大，left/top 裁切 */
-.g-ava.sprite, .m-ava-img.sprite {
-  position: relative !important;
-  width: 71.8px !important;
-  height: 80.2px !important;
-  overflow: hidden !important;
-  margin: 0 auto !important;
-}
-.g-ava.sprite img, .m-ava-img.sprite img {
-  position: absolute;
+/* 头像 canvas：铺满格子（与合并前 img width:100% 完全一致） */
+canvas.sprite-ava {
   display: block;
-  max-width: none;
-  image-rendering: auto;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
 }

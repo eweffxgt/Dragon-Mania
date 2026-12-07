@@ -12,9 +12,9 @@ function spriteName(path) {
   return m ? m[1] : 'blank';
 }
 
+/* 全身：百分比裁切（300px 格子，显示尺寸远小于格子，看不出差别） */
 function spriteTagFull(path, cls, extraStyle) {
-  var name = spriteName(path), f = SPRITE.FULL;
-  var pos = SPRITE.full[name] || [0, 0];
+  var name = spriteName(path), f = SPRITE.FULL, pos = SPRITE.full[name] || [0, 0];
   return '<span class="sprite ' + (cls || '') + '" style="' +
     'background-image:url(' + f.url + ');' +
     'background-size:' + (f.cols * 100) + '% ' + (f.rows * 100) + '%;' +
@@ -22,14 +22,14 @@ function spriteTagFull(path, cls, extraStyle) {
     (extraStyle || '') + '"></span>';
 }
 
+/* 头像：外层裁切 + 内层整图按格子数放大，浏览器只做一次缩放（和合并前一致） */
 function spriteTag(kind, path, cls, extraStyle) {
   if (kind === 'full') return spriteTagFull(path, cls, extraStyle);
-  var a = SPRITE.AVATAR, name = spriteName(path);
-  var pos = SPRITE.avatar[name] || SPRITE.avatar.blank || [0, 0];
+  var a = SPRITE.AVATAR, name = spriteName(path), pos = SPRITE.avatar[name] || SPRITE.avatar.blank || [0, 0];
+  var tx = pos[0] * 100 / a.cols, ty = pos[1] * 100 / a.rows;
   return '<span class="sprite ' + (cls || '') + '" style="' +
-    'width:51px;height:57px;' +
-    'background-image:url(' + a.url + ');' +
-    'background-size:' + (a.cols * 51) + 'px ' + (a.rows * 57) + 'px;' +
-    'background-position:' + (-pos[0] * 51) + 'px ' + (-pos[1] * 57) + 'px;' +
-    (extraStyle || '') + '"></span>';
+    (extraStyle || '') + '">' +
+    '<img src="' + a.url + '" alt="" style="width:' + a.cols * 100 + '%;height:' + a.rows * 100 +
+    '%;transform:translate(-' + tx + '%,-' + ty + '%)">' +
+    '</span>';
 }

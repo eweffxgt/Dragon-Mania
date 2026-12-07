@@ -2016,10 +2016,15 @@ button { font-family: inherit; }
   flex: 0 0 calc((100% - 16.8px) / 3);
 }
 
-/* 头像 51x57 原样（1 单位 = 3px），居中不缩放 */
+/* 头像：黑框尺寸 71.8x80.2，内部整图放大裁切（浏览器只缩放一次） */
 .g-ava.sprite, .m-ava-img.sprite {
-  width: 51px !important;
-  height: 57px !important;
+  width: 71.8px !important;
+  height: 80.2px !important;
+  overflow: hidden !important;
   margin: 0 auto !important;
-  image-rendering: pixelated;
+}
+.g-ava.sprite img, .m-ava-img.sprite img {
+  display: block;
+  max-width: none;
+  image-rendering: auto;
 }

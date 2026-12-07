@@ -22,10 +22,10 @@ function spriteName(path) {
   return m ? m[1] : 'blank';
 }
 
-/* 全身：独立文件（正确优先，文件数 148 -> 175，仍在 200 以内） */
+/* 全身：与头像同一套机制——从精灵图 1:1 裁到 canvas，CSS 缩放显示 */
 function spriteTagFull(path, cls, extraStyle) {
-  var name = spriteName(path);
-  return '<img class="' + (cls || '') + '" src="assets/full/' + name + '.png" alt="" style="' + (extraStyle || '') + '">';
+  return '<canvas class="sprite-full ' + (cls || '') + '" data-full="' + spriteName(path) + '" ' +
+    'width="300" height="300" style="' + (extraStyle || '') + '"></canvas>';
 }
 
 /* 头像：裁到 canvas（1:1），由 CSS 缩放，等同合并前的独立 img */
@@ -34,6 +34,27 @@ function spriteTag(kind, path, cls, extraStyle) {
   return '<canvas class="sprite-ava ' + (cls || '') + '" data-ava="' + spriteName(path) + '" ' +
     'width="144" height="160" style="' + (extraStyle || '') + '"></canvas>';
 }
+
+(function initFullSheet() {
+  var img = new Image(), ready = false;
+  function paint() {
+    if (!ready) return;
+    var list = document.querySelectorAll('canvas.sprite-full[data-full]');
+    for (var i = 0; i < list.length; i++) {
+      var cv = list[i];
+      if (cv.getAttribute('data-painted')) continue;
+      var pos = spritePos('full', cv.getAttribute('data-full'));
+      var ctx = cv.getContext('2d');
+      if (!ctx) continue;
+      ctx.drawImage(img, pos[0] * 300, pos[1] * 300, 300, 300, 0, 0, 300, 300);
+      cv.setAttribute('data-painted', '1');
+    }
+  }
+  img.onload = function () { ready = true; paint(); };
+  img.src = SPRITE.FULL.url;
+  if (window.MutationObserver) new MutationObserver(paint).observe(document.documentElement, { childList: true, subtree: true });
+  else setInterval(paint, 300);
+})();
 
 (function initSheets() {
   var img = new Image(), ready = false;

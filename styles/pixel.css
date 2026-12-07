@@ -2023,3 +2023,9 @@ canvas.sprite-ava {
   height: 100% !important;
   object-fit: cover;
 }
+
+canvas.sprite-full {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}

@@ -38,17 +38,28 @@ function guideSort(list) {
 }
 
 /* 可见角色列表：未解锁的彩蛋角色被过滤，解锁后排到第一位 */
+/* 含未解锁角色（图鉴用，暗沉显示） */
+function GUIDE_LIST_ALL() {
+  var isUnlocked = function (key) {
+    return (typeof PlayerState !== 'undefined' && PlayerState.isUnlocked)
+      ? PlayerState.isUnlocked(key) : false;
+  };
+  var list = guideSort(GUIDE_DEX.slice());
+  var unlocked = list.filter(function (d) { return !d.locked || isUnlocked(d.locked); });
+  var locked = list.filter(function (d) { return d.locked && !isUnlocked(d.locked); });
+  return unlocked.concat(locked);
+}
+
 function GUIDE_LIST() {
-  var unlocked = (typeof PlayerState !== 'undefined' && PlayerState.isUnlocked)
-    ? PlayerState.isUnlocked('zhaohui') : false;
-  var list = GUIDE_DEX.filter(function (d) { return !d.locked || unlocked; });
+  var isUnlocked = function (key) {
+    return (typeof PlayerState !== 'undefined' && PlayerState.isUnlocked)
+      ? PlayerState.isUnlocked(key) : false;
+  };
+  var list = GUIDE_DEX.filter(function (d) { return !d.locked || isUnlocked(d.locked); });
   list = guideSort(list);
-  if (unlocked) {
-    var first = list.filter(function (d) { return d.locked; });
-    var rest = list.filter(function (d) { return !d.locked; });
-    list = first.concat(rest);
-  }
-  return list;
+  var first = list.filter(function (d) { return d.locked; });
+  var rest = list.filter(function (d) { return !d.locked; });
+  return first.concat(rest);
 }
 
 const GUIDE_DEX = [
@@ -83,7 +94,7 @@ const GUIDE_DEX = [
     level: 10, locked: 'zhaohui' },
   { name: '烈焰龙', elements: ['fire'], avatar: 'assets/avatars/lieyan.png', full: 'assets/full/lieyan.png', level: 10 },
   { name: '微风龙', elements: ['breeze'], avatar: 'assets/avatars/weifeng.png', full: 'assets/full/weifeng.png', level: 10 },
-  { name: '烟雾龙', elements: ['breeze', 'fire'], avatar: 'assets/avatars/yanwu.png', full: 'assets/full/yanwu.png', level: 10 },
+  { name: '烟雾龙', elements: ['breeze', 'fire'], avatar: 'assets/avatars/yanwu.png', full: 'assets/full/yanwu.png', level: 10, locked: 'yanwu' },
   { name: '莫莫图龙', elements: ['ancient', 'water', 'earth'], avatar: 'assets/avatars/momotu.png', full: 'assets/full/momotu.png', level: 10 },
   { name: '波维利龙', elements: ['ancient', 'earth', 'breeze'], avatar: 'assets/avatars/bowili.png', full: 'assets/full/bowili.png', level: 10 },
   { name: '法利萨龙', elements: ['ancient', 'fire', 'steel'], avatar: 'assets/avatars/falisa.png', full: 'assets/full/falisa.png', level: 10 },

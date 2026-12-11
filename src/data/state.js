@@ -23,7 +23,7 @@
  *      同时给 hydrate 的默认值，缺字段的老档才能平滑升级
  * ========================================================= */
 const PlayerState = (function () {
-  var SAVE_VERSION = 7;
+  var SAVE_VERSION = 9;
   var DEFAULT_GOLD = 1000000;    /* 初始金币 100 万（只对第一次玩的新档生效） */
   var DEFAULT_FRUIT = 100000;    /* 初始果实 10 万 */
   var DEFAULT_LEVEL = 10;        /* 所有角色初始等级 */
@@ -32,6 +32,10 @@ const PlayerState = (function () {
 
   var entries = {};              /* name -> { level, feed, stars, runes, skills } */
   var wallet = { gold: DEFAULT_GOLD, fruit: DEFAULT_FRUIT };
+  var breedChances = 0;   /* 繁育机会 */
+  var trophyTier = 0;     /* 奖杯等级 0..7 */
+  var bestRogue = 0;      /* 肉鸽最高击杀 */
+  var bestHell = 0;       /* 地狱最高击杀 */
   var flags = {};                /* 彩蛋解锁等开关 */
   var dirty = false;             /* 本次会话是否已经改过/存过数据 */
   var crystals = {};             /* 元素 id -> 水晶数量 */
@@ -245,6 +249,10 @@ const PlayerState = (function () {
       chars: chars,
       crystals: crystalMap(),
       flags: Object.assign({}, flags),
+      breed: breedChances,
+      trophy: trophyTier,
+      bestRogue: bestRogue,
+      bestHell: bestHell,
       runes: runes.map(function (x) { return { id: x.id, t: x.t, r: x.r }; }),
       nextRuneId: nextRuneId,
       equipped: (function () {
@@ -292,6 +300,16 @@ const PlayerState = (function () {
       v = 4;
     }
 
+    if (v < 9) {
+      if (typeof data.trophy !== 'number') data.trophy = 0;
+      if (typeof data.bestRogue !== 'number') data.bestRogue = 0;
+      if (typeof data.bestHell !== 'number') data.bestHell = 0;
+      v = 9;
+    }
+    if (v < 8) {
+      if (typeof data.breed !== 'number') data.breed = 0;
+      v = 8;
+    }
     if (v < 7) {
       if (!data.flags || typeof data.flags !== 'object') data.flags = {};
       v = 7;
@@ -374,6 +392,13 @@ const PlayerState = (function () {
       runes.forEach(function (x) { if (x.id >= nextRuneId) nextRuneId = x.id + 1; });
       changed = true;
     }
+    if (typeof data.trophy === 'number') { trophyTier = data.trophy; changed = true; }
+    if (typeof data.bestRogue === 'number') { bestRogue = data.bestRogue; changed = true; }
+    if (typeof data.bestHell === 'number') { bestHell = data.bestHell; changed = true; }
+    if (typeof data.breed === 'number' && data.breed > 0) {
+      breedChances = data.breed;
+      changed = true;
+    }
     if (data.flags && typeof data.flags === 'object') {
       Object.keys(data.flags).forEach(function (k) { if (data.flags[k]) flags[k] = true; });
       changed = true;
@@ -436,6 +461,10 @@ const PlayerState = (function () {
     runes = [];
     equipped = {};
     flags = {};
+    breedChances = 0;
+    trophyTier = 0;
+    bestRogue = 0;
+    bestHell = 0;
     nextRuneId = 1;
     if (!keepWallet) {
       wallet.gold = DEFAULT_GOLD;
@@ -453,6 +482,21 @@ const PlayerState = (function () {
     runeById: runeById,
     isUnlocked: isUnlocked,
     setUnlocked: setUnlocked,
+    addBreedChance: function (n) { breedChances = Math.max(0, breedChances + (n || 0)); return breedChances; },
+    breedChance: function () { return breedChances; },
+    trophyTier: function () { return trophyTier; },
+    setTrophyTier: function (n) { trophyTier = Math.max(0, n || 0); },
+    bestRogue: function () { return bestRogue; },
+    bestHell: function () { return bestHell; },
+    recordKills: function (mode, kills) {
+      if (mode === 'rogue' && kills > bestRogue) bestRogue = kills;
+      if (mode === 'hell' && kills > bestHell) bestHell = kills;
+    },
+    useBreedChance: function () {
+      if (breedChances <= 0) return false;
+      breedChances -= 1;
+      return true;
+    },
     removeRune: removeRune,
     combineRune: combineRune,
     equippedOf: equippedOf,

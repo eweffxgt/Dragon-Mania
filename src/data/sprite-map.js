@@ -25,7 +25,7 @@ function spriteName(path) {
 /* 全身：与头像同一套机制——从精灵图 1:1 裁到 canvas，CSS 缩放显示 */
 function spriteTagFull(path, cls, extraStyle) {
   return '<canvas class="sprite-full ' + (cls || '') + '" data-full="' + spriteName(path) + '" ' +
-    'width="300" height="300" style="' + (extraStyle || '') + '"></canvas>';
+    'width="450" height="450" style="' + (extraStyle || '') + '"></canvas>';
 }
 
 /* 头像：裁到 canvas（1:1），由 CSS 缩放，等同合并前的独立 img */
@@ -46,7 +46,7 @@ function spriteTag(kind, path, cls, extraStyle) {
       var pos = spritePos('full', cv.getAttribute('data-full'));
       var ctx = cv.getContext('2d');
       if (!ctx) continue;
-      ctx.drawImage(img, pos[0] * 300, pos[1] * 300, 300, 300, 0, 0, 300, 300);
+      ctx.drawImage(img, pos[0] * 450, pos[1] * 450, 450, 450, 0, 0, 450, 450);
       cv.setAttribute('data-painted', '1');
     }
   }
@@ -77,3 +77,4 @@ function spriteTag(kind, path, cls, extraStyle) {
   if (window.MutationObserver) new MutationObserver(paint).observe(document.documentElement, { childList: true, subtree: true });
   else setInterval(paint, 300);
 })();
+

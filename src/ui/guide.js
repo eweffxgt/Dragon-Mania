@@ -21,7 +21,7 @@ const Guide = (function () {
   }
 
   function pageCount() {
-    return Math.max(1, Math.ceil(GUIDE_LIST().length / GUIDE_PER_PAGE));
+    return Math.max(1, Math.ceil(GUIDE_LIST_ALL().length / GUIDE_PER_PAGE));
   }
 
   function slotPos(i) {
@@ -53,13 +53,15 @@ const Guide = (function () {
     var html = '';
 
     for (var i = 0; i < GUIDE_PER_PAGE; i++) {
-      var list = GUIDE_LIST();
+      var list = GUIDE_LIST_ALL();
     var d = list[start + i];
       var p = slotPos(i);
 
       /* 窗口：头像 + 底部名字条（和战斗界面同一套样式） */
-      html += '<div class="g-slot" style="left:' + p.l + 'px;top:' + p.t +
-              'px;width:' + p.w + 'px;height:' + p.h + 'px;">';
+      var lockedOn = !!(d && d.locked && !(typeof PlayerState !== 'undefined' &&
+                       PlayerState.isUnlocked && PlayerState.isUnlocked(d.locked)));
+      html += '<div class="g-slot' + (lockedOn ? ' locked' : '') + '" style="left:' + p.l +
+              'px;top:' + p.t + 'px;width:' + p.w + 'px;height:' + p.h + 'px;">';
       html += spriteTag('avatar', (d ? d.avatar : GUIDE_BLANK_AVATAR), 'g-ava');
       if (d) html += '<div class="g-name">' + d.name + '</div>';
       html += '</div>';

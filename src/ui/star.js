@@ -88,6 +88,7 @@ const StarUp = (function () {
   function render() {
     var grid = el('stGrid');
     if (!grid || !current) return;
+    if (typeof GrowthStats !== 'undefined') GrowthStats.show('star', current.name);
 
     var st = stateOf(current);
     var stars = st.stars || 0;
@@ -109,7 +110,7 @@ const StarUp = (function () {
             '<div class="m-name">' + current.name + '</div></div>';
 
     /* 四个按钮 */
-    for (var i = 0; i < BTN_POS.length; i++) {
+    for (var i = 0; i < 0; i++) {   /* 新版界面已把四个按钮换成生命/攻击显示 */
       var b = BTN_POS[i];
       html += '<button type="button" class="m-btn' + (b.key === 'star' ? ' on' : '') + '"' +
               ' data-act="' + b.key + '" style="left:' + b.x + 'px;top:' + b.y +

@@ -199,10 +199,15 @@ button { font-family: inherit; }
   padding: 0 3px;
 }
 .portrait canvas,
+.portrait canvas.avatar-img,
 .portrait .avatar-img {
   display: block;
-  width: 100%;
-  height: 100%;
+  /* 行内样式写死了 144x160，必须 !important 才能撑满 72x80 的格子 */
+  width: 100% !important;
+  height: 100% !important;
+  /* 头像格是 144:160，战斗格子更窄；用 cover 保持像素方正，多出的部分被裁掉 */
+  object-fit: cover;
+  object-position: center top;
   image-rendering: pixelated;
 }
 .pname {
@@ -1872,9 +1877,9 @@ button { font-family: inherit; }
   cursor: pointer;
 }
 .mode-hot:active { background: rgba(255, 191, 41, 0.14); }
-#modeRogue { left: 7.3%; }
-#modeClassic { left: 38.4%; }
-#modeHell { left: 69.5%; }
+#modeRogue, #growUpgrade { left: 7.3%; }
+#modeClassic, #growBreed { left: 38.4%; }
+#modeHell, #growTrophy { left: 69.5%; }
 
 /* ================= 肉鸽 ================= */
 .rogue-bar { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); width: 250px; height: 15px; background: #2a0812; border: 2px solid #ffbf29; z-index: 60; }
@@ -2032,4 +2037,235 @@ canvas.sprite-full {
   display: block;
   width: 100% !important;
   height: 100% !important;
+}
+
+/* ===== 繁育界面（坐标按 繁育界面.png 实测） ===== */
+#breedScreen {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  z-index: 950; background: #7a1b2e;
+}
+#breedScreen.hidden { display: none; }
+.breed-bg {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  z-index: 5; pointer-events: none;
+}
+
+/* 左右两列各 4 个卡槽：内沿实测 x 33.5..105.5 / 734..806（设计像素） */
+.breed-col { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.breed-slot {
+  position: absolute; left: 3.99%; width: 8.57%;
+  padding: 0; border: 0; background: transparent;
+  cursor: pointer; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: auto;
+}
+.breed-col.right .breed-slot { left: 87.38%; }
+.breed-col .breed-slot:nth-child(1) { top: 9.29%;  height: 19.64%; }
+.breed-col .breed-slot:nth-child(2) { top: 29.17%; height: 19.76%; }
+.breed-col .breed-slot:nth-child(3) { top: 49.17%; height: 19.76%; }
+.breed-col .breed-slot:nth-child(4) { top: 69.17%; height: 19.76%; }
+.breed-slot .breed-ava, .breed-slot canvas.breed-ava {
+  display: block; width: 100% !important; height: 100% !important;
+  margin: 0 !important; object-fit: contain;
+}
+.breed-slot.on { outline: 3px solid #ffe36b; outline-offset: -3px; }
+
+.breed-page {
+  position: absolute; width: 8.5%; height: 9%; border: 0; background: transparent;
+  cursor: pointer; padding: 0; z-index: 7;
+}
+/* 上键整体上移、下键整体下移，让可点范围覆盖美术图上的箭头 */
+.breed-page.up { top: 1.2%; }
+.breed-page.down { top: 86.5%; }
+.breed-page.left { left: 3.2%; }
+.breed-page.right { left: 86.4%; }
+
+/* 父母全身图：内沿实测 x 177..316.5 / 523..662.5，y 39..176 */
+.breed-panel { position: absolute; overflow: hidden; z-index: 1; }
+.breed-panel.left  { left: 21.07%; top: 9.29%; width: 16.61%; height: 33.69%; }
+.breed-panel.right { left: 62.26%; top: 9.29%; width: 16.61%; height: 33.69%; }
+.breed-panel canvas.breed-full, .breed-panel .breed-full {
+  display: block; width: 100% !important; height: 100% !important;
+  margin: 0 !important; object-fit: contain;
+}
+
+.breed-elem {
+  position: absolute; height: 13.1%; z-index: 6;
+  display: flex; align-items: center; justify-content: center;
+}
+.breed-elem.left  { left: 21.07%; top: 46.4%; width: 16.61%; }
+.breed-elem.right { left: 62.26%; top: 46.4%; width: 16.61%; }
+.breed-elem .elem-ic { width: 20%; height: auto; margin: 0 2.5%; }
+
+.breed-go {
+  position: absolute; left: 42.3%; top: 48.8%; width: 16.7%; height: 8.3%; z-index: 7;
+  background: transparent; border: 0; cursor: pointer;
+}
+
+/* 底部 6 格：内沿 x 194..645.5，y 319..401.5 */
+.breed-results {
+  position: absolute; left: 23.1%; top: 75.95%; width: 53.7%; height: 19.64%; z-index: 1;
+  display: flex; align-items: stretch;
+}
+.breed-res { flex: 1 1 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.breed-res.empty { opacity: 0; }
+.breed-res canvas.breed-res-ava { display: block; width: 100% !important; height: 100% !important; margin: 0 !important; object-fit: contain; }
+
+.breed-hint {
+  position: absolute; left: 30%; top: 68.2%; width: 40%; height: 5%;
+  text-align: center; color: #ffe36b; font-size: 15px; letter-spacing: 1px;
+}
+
+.breed-chance {
+  position: absolute; left: 42.3%; top: 59.6%; width: 16.7%;
+  text-align: center; color: #ffe36b; font-size: 16px; font-weight: bold;
+}
+
+.breed-toast {
+  position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
+  padding: 8px 18px; background: rgba(28, 2, 10, .92); color: #ffe36b;
+  border: 2px solid #ffe36b; font-size: 17px; opacity: 0; pointer-events: none;
+  transition: opacity .15s; z-index: 30;
+}
+.breed-toast.show { opacity: 1; }
+
+/* ===== 奖杯界面（坐标按 奖杯界面.png 实测） ===== */
+#trophyScreen {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  z-index: 950; background: #7a1b2e;
+}
+#trophyScreen.hidden { display: none; }
+.trophy-bg {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  z-index: 5; pointer-events: none;
+}
+
+/* 奖杯图窗口：内沿 x 59..274，y 58.5..277（设计像素） */
+.trophy-window {
+  position: absolute; left: 7.02%; top: 13.93%; width: 25.6%; height: 52.0%;
+  z-index: 1; display: flex; align-items: center; justify-content: center;
+}
+.trophy-window img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* 品质框：x 102..230，y 295..327 */
+.trophy-quality-box {
+  position: absolute; left: 12.14%; top: 70.24%; width: 15.24%; height: 7.62%;
+  z-index: 6; display: flex; align-items: center; justify-content: center;
+  color: #7a1b2e; font-size: 16px; font-weight: bold; letter-spacing: 2px;
+}
+.trophy-nav {
+  position: absolute; top: 70.24%; width: 4.2%; height: 7.62%;
+  z-index: 7; background: transparent; border: 0; cursor: pointer; padding: 0;
+}
+.trophy-nav.prev { left: 6.3%; }
+.trophy-nav.next { left: 28.1%; }
+
+/* 肉鸽窗口：x 55..274，y 331..381.5 */
+.trophy-rogue-box {
+  position: absolute; left: 6.55%; top: 80.4%; width: 26.07%; height: 11.0%;
+  z-index: 1; display: flex; align-items: center; justify-content: center;
+  color: #ffe36b; font-size: 15px; letter-spacing: 1px;
+}
+
+/* 六条任务：条内沿 x 300..712.5，勾选框 x 734.5..763.5 */
+.trophy-tasks { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 6; }
+.trophy-row { position: absolute; left: 0; width: 100%; }
+.trophy-row:nth-child(1) { top: 19.05%; height: 6.9%; }
+.trophy-row:nth-child(2) { top: 31.07%; height: 6.9%; }
+.trophy-row:nth-child(3) { top: 42.98%; height: 7.02%; }
+.trophy-row:nth-child(4) { top: 55.0%; height: 6.9%; }
+.trophy-row:nth-child(5) { top: 67.02%; height: 6.9%; }
+.trophy-row:nth-child(6) { top: 79.05%; height: 6.9%; }
+
+.trophy-text {
+  position: absolute; left: 41%; top: 0; width: 42%; height: 100%;
+  display: flex; align-items: center;
+  color: #7a1b2e; font-size: 14px; font-weight: bold; line-height: 1;
+  white-space: nowrap; overflow: hidden;
+}
+.trophy-text em {
+  font-style: normal; margin-left: 8px; font-size: 12px; color: #a4453f;
+}
+.trophy-check {
+  position: absolute; left: 87.44%; top: 0; width: 3.51%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  color: #1f8a2a; font-size: 20px; font-weight: bold; line-height: 1;
+}
+.trophy-done {
+  position: absolute; left: 30%; top: 45%; width: 45%; z-index: 6;
+  color: #7a1b2e; font-size: 20px; font-weight: bold; text-align: center;
+}
+
+/* 奖杯界面返回键（压在界面图之上） */
+#trophyScreen #trophyBack {
+  position: absolute !important; right: 1.5% !important; top: 1.6% !important;
+  bottom: auto !important; left: auto !important;
+  z-index: 9 !important; padding: 5px 16px !important;
+  transform: none !important;
+  background: #7a1b2e; color: #ffe36b;
+  border: 2px solid #ffe36b; border-radius: 4px;
+  font-family: inherit; font-size: 12px; letter-spacing: 1px; cursor: pointer;
+}
+#trophyBack:hover { background: #9a2338; }
+
+/* 养成模式：三张卡下方的说明框（实测内沿 top 68.93% / 高 13.1%） */
+.grow-desc {
+  position: absolute; top: 68.93%; height: 13.1%; width: 20.6%;
+  z-index: 6; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: #ffd9a8; font-size: 8px; line-height: 1.45; text-align: center;
+}
+.grow-desc.d1 { left: 7.5%; }
+.grow-desc.d2 { left: 40.3%; }
+.grow-desc.d3 { left: 69.8%; }
+
+/* 繁育界面：BREED 与结果栏之间的返回键 */
+#breedScreen .breed-home {
+  position: absolute !important;
+  left: 44.2% !important; top: 62.4% !important;
+  width: 12% !important; height: 4.4% !important;
+  bottom: auto !important; right: auto !important;
+  z-index: 9 !important; cursor: pointer; padding: 0;
+  background: #7a1b2e; color: #ffe36b;
+  border: 2px solid #ffe36b; border-radius: 4px;
+  font-family: inherit; font-size: 12px; letter-spacing: 1px; line-height: 1;
+}
+#breedScreen .breed-home:hover { background: #9a2338; }
+#breedScreen .breed-home:active { transform: translateY(1px); }
+
+/* 肉鸽选目标：头像固定尺寸居中，避免被 flex 拉伸/裁切 */
+.rogue-target canvas.sprite-ava,
+.rogue-target .sprite.sprite-ava {
+  width: 58px !important; height: 65px !important;
+  display: block; margin: 0 auto 2px;
+  object-fit: contain;
+}
+
+/* 图鉴：未解锁角色暗沉 + 「未解锁」标记 */
+.g-slot.locked { filter: grayscale(1) brightness(.45); }
+.g-slot.locked .g-name { color: #8a8a8a; }
+.g-slot.locked .g-bar img { filter: grayscale(1) brightness(.5); }
+.g-slot.locked::after {
+  content: '未解锁';
+  position: absolute; left: 0; right: 0; bottom: 0;
+  text-align: center; font-size: 9px; line-height: 1.6;
+  color: #ffd85e; background: rgba(20, 0, 6, .78);
+  pointer-events: none;
+}
+
+/* 升级/升星/技能/魔符：左下角生命值与攻击力 */
+.stat-line {
+  position: absolute; left: 22.14%; width: 17%;
+  height: 6.9%; display: flex; align-items: center;
+  padding-left: 10px; box-sizing: border-box;
+  color: #ffd85e; font-size: 12px; letter-spacing: .5px;
+  z-index: 6; pointer-events: none;
+}
+.stat-line.hp { top: 71.07%; }
+.stat-line.atk { top: 83.10%; }
+
+/* 战斗头像格：去掉左右各 3px 内边距，让头像铺满整个窗口 */
+.portrait {
+  padding: 0 !important;
+  box-sizing: border-box;
 }

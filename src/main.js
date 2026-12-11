@@ -147,7 +147,9 @@
 
   function showMenu() {
     const _modeScr = el('modeScreen');
-    if (_modeScr) _modeScr.classList.add('hidden');   /* 模式界面不在 showMenu 的名单里，这里补上 */
+    if (_modeScr) _modeScr.classList.add('hidden');
+    const _growScr = el('growScreen');
+    if (_growScr) _growScr.classList.add('hidden');   /* 模式界面不在 showMenu 的名单里，这里补上 */
 
     const menu = el('menuScreen');
     const sub = el('subScreen');
@@ -202,6 +204,17 @@
   }
 
   let battleMode = 'classic';
+
+  /* 养成模式选择：升级 / 繁育 / 奖杯 */
+  function showGrowMode() {
+    ['menuScreen', 'subScreen', 'selectScreen', 'manageScreen', 'levelScreen',
+     'starScreen', 'skillScreen', 'runeScreen', 'guideScreen', 'modeScreen'].forEach(function (id) {
+      const n = el(id);
+      if (n) n.classList.add('hidden');
+    });
+    const scr = el('growScreen');
+    if (scr) scr.classList.remove('hidden');
+  }
 
   function showMode() {
     ['menuScreen', 'subScreen', 'selectScreen', 'manageScreen', 'levelScreen',
@@ -373,7 +386,7 @@
     if (manage) {
       manage.addEventListener('click', function () {
         Sfx.click();
-        Manage.open();
+        showGrowMode();
       });
     }
     if (guide) {
@@ -442,6 +455,43 @@
         Select.open();
       });
     });
+    /* 养成模式三张卡 */
+    const growUp = el('growUpgrade');
+    if (growUp) growUp.addEventListener('click', function () {
+      Sfx.select();
+      /* 先隐藏养成模式选择层，否则它会盖在管理界面上面 */
+      ['growScreen', 'breedScreen', 'trophyScreen'].forEach(function (id) {
+        const n = el(id);
+        if (n) n.classList.add('hidden');
+      });
+      Manage.open();
+    });
+    const growBreed = el('growBreed');
+    if (growBreed) growBreed.addEventListener('click', function () { Sfx.select(); BreedUI.open(); });
+    const growTrophy = el('growTrophy');
+    if (growTrophy) growTrophy.addEventListener('click', function () { Sfx.select(); TrophyUI.open(); });
+    const growBack = el('growBack');
+    if (growBack) growBack.addEventListener('click', function (ev) { ev.preventDefault(); Sfx.click(); showMenu(); });
+
+    const trophyBack = el('trophyBack');
+    if (trophyBack) trophyBack.addEventListener('click', function (ev) { ev.preventDefault(); Sfx.click(); TrophyUI.close(); showGrowMode(); });
+    [['trophyPrev', -1], ['trophyNext', 1]].forEach(function (pair) {
+      const btn = el(pair[0]);
+      if (btn) btn.addEventListener('click', function () {
+        Sfx.click();
+        const n = Math.max(0, Math.min(TROPHY.TIERS.length - 1, (PlayerState.trophyTier() || 0) + pair[1]));
+        TrophyUI.preview(n);
+      });
+    });
+
+    const breedHome = el('breedHome');
+    if (breedHome) breedHome.addEventListener('click', function (ev) {
+      ev.preventDefault(); Sfx.click(); BreedUI.close(); showMenu();
+    });
+
+    const breedBack = el('breedBack');
+    if (breedBack) breedBack.addEventListener('click', function (ev) { ev.preventDefault(); Sfx.click(); BreedUI.close(); showGrowMode(); });
+
     const modeBack = el('modeBack');
     if (modeBack) modeBack.addEventListener('click', function (ev) {
       ev.preventDefault();

@@ -1056,8 +1056,15 @@ const Battle = (function () {
     await settleBattle(st);
   }
 
+  function recordBestKills() {
+    if (typeof PlayerState === 'undefined' || !PlayerState.recordKills) return;
+    PlayerState.recordKills(battleMode, kills);
+    PlayerState.save();
+  }
+
   /* 结算：击杀奖励 + 战果弹窗（自然结束和中途离开共用） */
   async function settleBattle(st) {
+    try { recordBestKills(); } catch (e) {}
     if (!st || st.settled) return;
     st.settled = true;
     st.phase = 'over';
@@ -1177,7 +1184,8 @@ const Battle = (function () {
    * 也就是前 6 个 10 级、7~12 个 20 级……到 100 级封顶。 */
   const WAVE_STEP = 6;          /* 每 6 个敌人涨一档 */
   const WAVE_LEVEL = 5;         /* 每档 +5 级：5 / 10 / 15 … 200 封顶 */
-  const KILL_REWARD = 10000;    /* 每击杀一个敌人奖励的金币 */
+  const KILL_REWARD = 10000;
+  const BREED_DROP = 0.10;   /* 每杀一个敌人 10% 得一次繁育机会 */    /* 每击杀一个敌人奖励的金币 */
 
   function enemyLevelOf(index) {
     var lv = WAVE_LEVEL * Math.ceil(index / WAVE_STEP);
@@ -1394,7 +1402,13 @@ const Battle = (function () {
     if (st.over || st.token !== token) return;
     spawned += 1;
     kills += 1;
-    st.kills = kills;                                               /* 先记账，肉鸽/地狱也要算击杀 */
+    st.kills = kills;
+    /* 繁育机会：三种模式通用，每个敌人 10% */
+    if (typeof PlayerState !== 'undefined' && PlayerState.addBreedChance && rnd() < BREED_DROP) {
+      const left = PlayerState.addBreedChance(1);
+      PlayerState.save();
+      UI.log('　<span class="tag-turn">★</span> 获得 <b>1</b> 次繁育机会（共 ' + left + ' 次）', 'log-sys');
+    }                                               /* 先记账，肉鸽/地狱也要算击杀 */
     /* 地狱也有补位，规则与经典一致 */
     if (battleMode === 'rogue') {
       await rogueOnKill(st);                                          /* 肉鸽：加经验、可能升级 */

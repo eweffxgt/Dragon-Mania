@@ -69,6 +69,7 @@ const RuneUp = (function () {
   function render() {
     var grid = el('rnGrid');
     if (!grid || !current) return;
+    if (typeof GrowthStats !== 'undefined') GrowthStats.show('rune', current.name);
 
     var list = sortedList();
     var pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
@@ -87,7 +88,7 @@ const RuneUp = (function () {
             spriteTag('avatar', current.avatar, 'm-ava-img') +
             '<div class="m-name">' + current.name + '</div></div>';
 
-    for (var i = 0; i < BTN_POS.length; i++) {
+    for (var i = 0; i < 0; i++) {   /* 新版界面已把四个按钮换成生命/攻击显示 */
       var b = BTN_POS[i];
       html += '<button type="button" class="m-btn' + (b.key === 'rune' ? ' on' : '') + '"' +
               ' data-act="' + b.key + '" style="left:' + b.x + 'px;top:' + b.y +

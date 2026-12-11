@@ -23,7 +23,7 @@
   .boot-title { font-size: 16px; letter-spacing: 4px; color: #ffbf29; }
   .boot-sub { margin-top: 6px; font-size: 10px; color: #ffd9a8; letter-spacing: 1px; }
 </style>
-<link rel="stylesheet" href="./styles/pixel.css?v=69">
+<link rel="stylesheet" href="./styles/pixel.css?v=128">
 </head>
 <body>
 <!-- 2:1 固定比例的游戏画面：等比缩放到窗口里，剩下的地方全部填黑 -->
@@ -116,6 +116,49 @@
       </div>
     </div>
 
+    <section class="screen hidden" id="trophyScreen">
+      <img class="trophy-bg" src="./assets/trophy.png" alt="奖杯">
+      <div class="trophy-window"><img id="trophyImg" src="./assets/trophy/iron.png" alt=""></div>
+      <button type="button" class="trophy-nav prev" id="trophyPrev"></button>
+      <div class="trophy-quality-box"><span id="trophyQuality">黑铁</span></div>
+      <button type="button" class="trophy-nav next" id="trophyNext"></button>
+      <div class="trophy-rogue-box"><span id="trophyRogue">肉鸽最高 0</span></div>
+      <div class="trophy-tasks" id="trophyTasks"></div>
+      <button type="button" class="px-btn select-back" id="trophyBack">返回</button>
+    </section>
+
+    <section class="screen hidden" id="breedScreen">
+      <img class="breed-bg" src="./assets/breed.png" alt="繁育">
+      <div class="breed-col left" id="breedLeftCol"></div>
+      <div class="breed-col right" id="breedRightCol"></div>
+      <button type="button" class="breed-page up left" id="breedLeftUp"></button>
+      <button type="button" class="breed-page down left" id="breedLeftDown"></button>
+      <button type="button" class="breed-page up right" id="breedRightUp"></button>
+      <button type="button" class="breed-page down right" id="breedRightDown"></button>
+      <div class="breed-panel left" id="breedLeftParent"></div>
+      <div class="breed-elem left" id="breedLeftElem"></div>
+      <div class="breed-panel right" id="breedRightParent"></div>
+      <div class="breed-elem right" id="breedRightElem"></div>
+      <button type="button" class="breed-go" id="breedGo"></button>
+      <button type="button" class="breed-home" id="breedHome">返回</button>
+      <div class="breed-results" id="breedResults"></div>
+      <div class="breed-hint" id="breedHint"></div>
+      <div class="breed-chance" id="breedChance">0</div>
+      <div class="breed-toast" id="breedToast"></div>
+      <button type="button" class="px-btn select-back" id="breedBack">返回</button>
+    </section>
+
+    <section class="screen mode-screen hidden" id="growScreen">
+      <img class="mode-bg" src="./assets/grow-mode.png" alt="养成模式">
+      <button type="button" class="mode-hot" id="growUpgrade" aria-label="升级模式"></button>
+      <button type="button" class="mode-hot" id="growBreed" aria-label="繁育模式"></button>
+      <button type="button" class="mode-hot" id="growTrophy" aria-label="奖杯模式"></button>
+      <div class="grow-desc d1">升级模式<br>角色升级、升星<br>魔符装备、技能强化</div>
+      <div class="grow-desc d2">繁育模式<br>消耗繁育机会<br>两只龙组合出新龙</div>
+      <div class="grow-desc d3">奖杯模式<br>完成阶段六项任务<br>逐级提升奖杯品质</div>
+      <button type="button" class="px-btn select-back" id="growBack">返回</button>
+    </section>
+
     <section class="screen mode-screen hidden" id="modeScreen">
       <img class="mode-bg" src="./assets/mode.png" alt="战斗模式">
       <button type="button" class="mode-hot" id="modeRogue" aria-label="肉鸽模式"></button>
@@ -161,6 +204,8 @@
     <!-- ================= 升级（喂养果实） ================= -->
     <!-- 左：角色窗口（同管理界面）  右上：等级 + 喂养进度 + FEED  右下：商店 -->
     <section class="screen level-screen hidden" id="levelScreen">
+      <div class="stat-line hp" id="lvHp">--</div>
+      <div class="stat-line atk" id="lvAtk">--</div>
       <img class="level-bg" src="./assets/level.png" alt="升级">
       <div class="level-grid" id="lvGrid"></div>
       <div class="lv-tip" id="lvTip"></div>
@@ -170,6 +215,8 @@
     <!-- ================= 升星 ================= -->
     <!-- 左：角色窗口（同升级界面）  右上：星级 + USE  右中：金币/水晶  右下：水晶商店 -->
     <section class="screen star-screen hidden" id="starScreen">
+      <div class="stat-line hp" id="stHp">--</div>
+      <div class="stat-line atk" id="stAtk">--</div>
       <img class="star-bg" src="./assets/star.png" alt="升星">
       <div class="star-grid" id="stGrid"></div>
       <div class="lv-tip" id="stTip"></div>
@@ -190,6 +237,8 @@
     <!-- ================= 技能 ================= -->
     <!-- 左：角色窗口  右上：选中技能说明  右下：三个元素技能（图标 + 6 格 + UP） -->
     <section class="screen skill-screen hidden" id="skillScreen">
+      <div class="stat-line hp" id="skHp">--</div>
+      <div class="stat-line atk" id="skAtk">--</div>
       <img class="skill-bg" src="./assets/skill.png" alt="技能">
       <div class="skill-grid" id="skGrid"></div>
       <div class="lv-tip" id="skTip"></div>
@@ -199,6 +248,8 @@
     <!-- ================= 魔符 ================= -->
     <!-- 左：角色窗口  右上：两个装备位 + 说明  下方：5x3 魔符库 -->
     <section class="screen rune-screen hidden" id="runeScreen">
+      <div class="stat-line hp" id="rnHp">--</div>
+      <div class="stat-line atk" id="rnAtk">--</div>
       <img class="rune-bg" src="./assets/rune.png" alt="魔符">
       <div class="rune-grid-box" id="rnGrid"></div>
       <div class="lv-tip" id="rnTip"></div>
@@ -242,35 +293,40 @@
   </div>
 </noscript>
 
-<script defer src="./src/data/elements.js?v=69"></script>
-<script defer src="./src/data/statuses.js?v=69"></script>
-<script defer src="./src/data/skills.js?v=69"></script>
-<script defer src="./src/data/runes.js?v=69"></script>
-<script defer src="./src/data/skills-level.js?v=69"></script>
-<script defer src="./src/data/stats.js?v=69"></script>
-<script defer src="./src/data/rune-fx.js?v=69"></script>
-<script defer src="./src/data/stars.js?v=69"></script>
-<script defer src="./src/data/curve.js?v=69"></script>
-<script defer src="./src/platform/storage.js?v=69"></script>
-<script defer src="./src/data/state.js?v=69"></script>
-<script defer src="./src/data/characters.js?v=69"></script>
-<script defer src="./src/data/sprite-map.js?v=69"></script>
-<script defer src="./src/data/guide.js?v=69"></script>
-<script defer src="./src/data/rogue.js?v=69"></script>
-<script defer src="./src/ui/pixelart.js?v=69"></script>
-<script defer src="./src/ui/audio.js?v=69"></script>
-<script defer src="./src/ui/render.js?v=69"></script>
-<script defer src="./src/ui/guide.js?v=69"></script>
-<script defer src="./src/ui/manage.js?v=69"></script>
-<script defer src="./src/ui/select.js?v=69"></script>
-<script defer src="./src/ui/level.js?v=69"></script>
-<script defer src="./src/ui/star.js?v=69"></script>
-<script defer src="./src/ui/skill.js?v=69"></script>
-<script defer src="./src/ui/runes.js?v=69"></script>
-<script defer src="./src/ui/rogue.js?v=69"></script>
-<script defer src="./src/engine/battle.js?v=69"></script>
-<script defer src="./src/main.js?v=69"></script>
+<script defer src="./src/data/elements.js?v=128"></script>
+<script defer src="./src/data/statuses.js?v=128"></script>
+<script defer src="./src/data/skills.js?v=128"></script>
+<script defer src="./src/data/runes.js?v=128"></script>
+<script defer src="./src/data/skills-level.js?v=128"></script>
+<script defer src="./src/data/stats.js?v=128"></script>
+<script defer src="./src/data/rune-fx.js?v=128"></script>
+<script defer src="./src/data/stars.js?v=128"></script>
+<script defer src="./src/data/curve.js?v=128"></script>
+<script defer src="./src/platform/storage.js?v=128"></script>
+<script defer src="./src/data/state.js?v=128"></script>
+<script defer src="./src/data/characters.js?v=128"></script>
+<script defer src="./src/data/sprite-map.js?v=128"></script>
+<script defer src="./src/data/guide.js?v=128"></script>
+<script defer src="./src/data/rogue.js?v=128"></script>
+<script defer src="./src/data/breed.js?v=128"></script>
+<script defer src="./src/data/trophy.js?v=128"></script>
+<script defer src="./src/ui/pixelart.js?v=128"></script>
+<script defer src="./src/ui/audio.js?v=128"></script>
+<script defer src="./src/ui/render.js?v=128"></script>
+<script defer src="./src/ui/guide.js?v=128"></script>
+<script defer src="./src/ui/manage.js?v=128"></script>
+<script defer src="./src/ui/select.js?v=128"></script>
+<script defer src="./src/ui/level.js?v=128"></script>
+<script defer src="./src/ui/star.js?v=128"></script>
+<script defer src="./src/ui/skill.js?v=128"></script>
+<script defer src="./src/ui/runes.js?v=128"></script>
+<script defer src="./src/ui/rogue.js?v=128"></script>
+<script defer src="./src/ui/breed.js?v=128"></script>
+<script defer src="./src/ui/trophy.js?v=128"></script>
+<script defer src="./src/ui/growth-stats.js?v=128"></script>
+<script defer src="./src/engine/battle.js?v=128"></script>
+<script defer src="./src/main.js?v=128"></script>
 <!-- 网页版强制全屏增强：小工具版本（dist/index.html）不加载这一行 -->
-<script defer src="./src/ui/fullscreen.js?v=69"></script>
+<script defer src="./src/ui/fullscreen.js?v=128"></script>
 </body>
 </html>

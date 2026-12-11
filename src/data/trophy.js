@@ -38,6 +38,9 @@ const TROPHY = {
       { t: 'rogue', n: 70 }, { t: 'hell', n: 70 } ]
   ],
 
+  /* 等级 / 星级任务的角色数量上限：超过 3 的一律按 3 计 */
+  COUNT_CAP: 3,
+
   RARITY_NAMES: ['普通', '优秀', '稀有', '史诗', '传奇'],
 
   /* 玩家拥有的、稀有度 >= rarity 的魔符数量 */
@@ -123,3 +126,12 @@ const TROPHY = {
     return '';
   }
 };
+
+/* 等级 / 星级任务：角色数量多于 3 的统一改成 3 */
+TROPHY.TASKS.forEach(function (row) {
+  row.forEach(function (t) {
+    if ((t.t === 'level' || t.t === 'star') && t.n > TROPHY.COUNT_CAP) {
+      t.n = TROPHY.COUNT_CAP;
+    }
+  });
+});

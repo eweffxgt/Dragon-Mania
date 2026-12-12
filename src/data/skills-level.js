@@ -108,7 +108,8 @@ const SKILL_NOVICE = {
   void: {
     name: '虚空吞噬', side: 'enemy',
     v: [0.35, 0.45, 0.55, 0.65, 0.75],
-    ops: function (n) { return [{ op: 'damage', k: 0, to: 'target', drain: n }]; },
+    /* 基础伤害由引擎统一结算，这里只负责按攻击力百分比回血 */
+    ops: function (n) { return [{ op: 'heal', k: n, to: 'caster' }]; },
     desc: function (n) {
       return '吸取目标生命，为自己恢复相当于 ' + pctText(n) + ' 攻击力的生命。';
     },

@@ -7,6 +7,10 @@
  *   - 不再计算防御，技能自身也没有「威力」数值
  *   - 元素倍率：技能元素 打 目标主元素，有力 ×1.5 / 无力 ×0.5 / 其它 ×1
  * ========================================================= */
+/* 战斗节奏常量：最长回合数与白热化递增 */
+var MAX_ROUND = 80;        /* 回合上限 */
+var ESCALATE = 0.08;       /* 白热化后每回合伤害递增 */
+var ESCALATE_FROM = 10;    /* 从第几回合开始白热化 */
 const Battle = (function () {
   'use strict';
 
@@ -253,7 +257,7 @@ const Battle = (function () {
     dmg *= rand(0.94, 1.06);
 
     /* 第 10 回合起「白热化」：伤害逐回合放大，避免互相治疗拖成僵局 */
-    if (S && S.round > 10) dmg *= 1 + (S.round - 10) * 0.18;
+    if (S && S.round > ESCALATE_FROM) dmg *= 1 + (S.round - ESCALATE_FROM) * ESCALATE;
 
     return { dmg: Math.max(1, Math.round(dmg)), crit, mult };
   }
@@ -1030,13 +1034,13 @@ const Battle = (function () {
         if (st.over || st.token !== token) break;
         st.round += 1;
       }
-      if (st.round === 11) {
-        UI.log('<span class="tag-turn">◆</span> 战场进入白热化：此后每回合全场伤害提升 18%！', 'log-sys');
+      if (st.round === ESCALATE_FROM + 1) {
+        UI.log('<span class="tag-turn">◆</span> 战场进入白热化：此后每回合全场伤害提升 8%！', 'log-sys');
       }
-      if (st.round > 40) {
+      if (st.round > MAX_ROUND) {
         st.over = true;
         st.result = 'lose';
-        UI.log('<span class="tag-turn">◆</span> 撑满 40 回合，战斗结束', 'log-sys');
+        UI.log('<span class="tag-turn">◆</span> 撑满 ' + MAX_ROUND + ' 回合，战斗结束', 'log-sys');
         break;
       }
       st.turnIndex = idx;

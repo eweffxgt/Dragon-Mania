@@ -11,6 +11,7 @@
 var MAX_ROUND = 80;        /* 回合上限 */
 var ESCALATE = 0.08;       /* 白热化后每回合伤害递增 */
 var ESCALATE_FROM = 10;    /* 从第几回合开始白热化 */
+var CLEAR_KILLS = { classic: 30, hell: 20 };   /* 经典/地狱的通关击杀数 */
 const Battle = (function () {
   'use strict';
 
@@ -239,8 +240,8 @@ const Battle = (function () {
 
     /* 元素克制：技能元素 vs 目标主元素 → ×1.5 / ×1 / ×0.5 */
     let mult = elementMatchup(element, target.element);
-    /* 昭晦龙·阴形态：己方所有伤害至少按克制算 */
-    if (user.form === 'yin' && mult < 1.5) mult = 1.5;
+    /* 昭晦龙·阴形态：己方全体伤害至少按克制算 */
+    if (mult < 1.5 && sideHasYin(user.side)) mult = 1.5;
     dmg *= mult;
 
     /* 魔符：狂战 / 纯净 / 蛮勇 的直接伤害加成 */
@@ -260,6 +261,16 @@ const Battle = (function () {
     if (S && S.round > ESCALATE_FROM) dmg *= 1 + (S.round - ESCALATE_FROM) * ESCALATE;
 
     return { dmg: Math.max(1, Math.round(dmg)), crit, mult };
+  }
+
+  /* 某一方是否有存活的阴形态昭晦龙（决定该方伤害下限） */
+  function sideHasYin(side) {
+    if (!S || !S.chars) return false;
+    for (var i = 0; i < S.chars.length; i++) {
+      var c = S.chars[i];
+      if (c.alive && c.side === side && c.form === 'yin') return true;
+    }
+    return false;
   }
 
   /* ================= 结算动作 ================= */
@@ -453,7 +464,7 @@ const Battle = (function () {
         st.runeDrops = st.runeDrops || [];
         st.runeDrops.push(drop);
         PlayerState.addRune(drop.t, drop.r);
-        PlayerState.save();
+        /* 存档统一在结算时落盘，避免每次击杀都写一次 */
       }
 
       /* 车轮战：敌人倒下立刻有人顶上来 */
@@ -1063,7 +1074,6 @@ const Battle = (function () {
   function recordBestKills() {
     if (typeof PlayerState === 'undefined' || !PlayerState.recordKills) return;
     PlayerState.recordKills(battleMode, kills);
-    PlayerState.save();
   }
 
   /* 结算：击杀奖励 + 战果弹窗（自然结束和中途离开共用） */
@@ -1083,13 +1093,14 @@ const Battle = (function () {
     }
     if (typeof PlayerState !== 'undefined' && st.reward > 0) {
       PlayerState.wallet.gold += st.reward;
-      PlayerState.save();
     }
+    /* 结算时统一落盘：金币、击杀记录、掉落的魔符 */
+    if (typeof PlayerState !== 'undefined' && PlayerState.save) PlayerState.save();
     UI.setHint('战斗结束', false);
     UI.clearTargets();
     await sleep(400);
     UI.gameOver(st.result, st);
-    Sfx.lose();
+    if (st.result === 'win') Sfx.win(); else Sfx.lose();
   }
 
   /* 中途离开战斗：作废当前回合循环，直接按已击杀数结算 */
@@ -1215,7 +1226,7 @@ const Battle = (function () {
       st.over = true;
       st.phase = 'over';
       st.result = 'win';
-      UI.log('　<span class="tag-turn">◆</span> 打通 30 个敌人，肉鸽通关！', 'log-sys');
+      UI.log('　<span class="tag-turn">◆</span> 打通 ' + ROGUE.MAX_ENEMIES + ' 个敌人，肉鸽通关！', 'log-sys');
       return;
     }
     if (rogueExp >= ROGUE.EXP_PER_LEVEL) {
@@ -1413,6 +1424,16 @@ const Battle = (function () {
       PlayerState.save();
       UI.log('　<span class="tag-turn">★</span> 获得 <b>1</b> 次繁育机会（共 ' + left + ' 次）', 'log-sys');
     }                                               /* 先记账，肉鸽/地狱也要算击杀 */
+   /* 经典 / 地狱：达到击杀目标即通关 */
+   const clearNeed = CLEAR_KILLS[battleMode];
+   if (clearNeed && kills >= clearNeed) {
+     st.over = true;
+     st.phase = 'over';
+     st.result = 'win';
+     UI.log('　<span class="tag-turn">◆</span> 击破 ' + kills + ' 个敌人，通关！', 'log-sys');
+     return;
+   }
+
     /* 地狱也有补位，规则与经典一致 */
     if (battleMode === 'rogue') {
       await rogueOnKill(st);                                          /* 肉鸽：加经验、可能升级 */

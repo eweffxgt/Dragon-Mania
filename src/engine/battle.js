@@ -1250,9 +1250,8 @@ const Battle = (function () {
     };
     const rerollOn = (typeof PlayerState !== 'undefined' && PlayerState.isUnlocked)
       ? PlayerState.isUnlocked('reroll') : false;
-    const pick = await RogueUI.choose(drawCards(), { unlocked: rerollOn, onReroll: drawCards });
-    const card = cards[pick];
-    if (!card) return;
+    const card = await RogueUI.choose(drawCards(), { unlocked: rerollOn, onReroll: drawCards });
+    if (!card || typeof card !== 'object') return;
 
     let target = null;
     if (card.needTarget) {

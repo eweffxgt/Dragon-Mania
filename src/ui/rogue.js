@@ -49,7 +49,7 @@ const RogueUI = (function () {
           '<span class="rc-box-2"><b>' + c.title + '</b><i>' + c.desc + '</i><em>' + c.name + '</em></span>';
         b.addEventListener('click', function () {
           if (typeof Sfx !== 'undefined' && Sfx.select) Sfx.select();
-          finish(i);
+          finish(c);          /* 直接回传卡牌对象，重 roll 后索引会失效 */
         });
         listEl.appendChild(b);
       });

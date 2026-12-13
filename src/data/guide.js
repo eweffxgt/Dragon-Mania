@@ -57,8 +57,9 @@ function GUIDE_LIST() {
   };
   var list = GUIDE_DEX.filter(function (d) { return !d.locked || isUnlocked(d.locked); });
   list = guideSort(list);
-  var first = list.filter(function (d) { return d.locked; });
-  var rest = list.filter(function (d) { return !d.locked; });
+  /* 只有彩蛋龙（昭晦龙）解锁后置顶；繁育解锁的龙（烟雾龙）按元素顺序排 */
+  var first = list.filter(function (d) { return d.locked === 'zhaohui'; });
+  var rest = list.filter(function (d) { return d.locked !== 'zhaohui'; });
   return first.concat(rest);
 }
 

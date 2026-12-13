@@ -183,7 +183,8 @@ const Battle = (function () {
     const cs = (typeof curveStats === 'function') ? curveStats(char.level, base.hp100, base.atk100) : null;
     if (!cs) return;
     const starK = (typeof starMult === 'function') ? starMult(char.stars || 0) : 1;
-    const hpK = 1 + (((char.runeFx && char.runeFx.hpPct) || 0) / 100);
+    /* 魔符加成 = 局外魔符百分比 × 肉鸽里吃到的魔符卡累积倍率 */
+    const hpK = (1 + (((char.runeFx && char.runeFx.hpPct) || 0) / 100)) * (char.runeMulHp || 1);
     let maxHp = Math.round(cs.hp * starK * hpK);
     (char.statuses || []).forEach(function (st) { if (st && st.hpAdd) maxHp += st.hpAdd; });
     char.maxHp = Math.max(1, maxHp);
@@ -1349,7 +1350,7 @@ const Battle = (function () {
       if (cs) {
         /* 升级必须保留星级与魔符加成，否则抽一张等级卡反而掉血上限 */
         const ratio = target.maxHp > 0 ? target.hp / target.maxHp : 1;
-        const atkK2 = 1 + (((target.runeFx && target.runeFx.atkPct) || 0) / 100);
+        const atkK2 = (1 + (((target.runeFx && target.runeFx.atkPct) || 0) / 100)) * (target.runeMulAtk || 1);
         const starK2 = (typeof starMult === 'function') ? starMult(target.stars || 0) : 1;
         target.atk = Math.round(cs.atk * starK2 * atkK2);
         recalcMaxHp(target);                 /* 重算上限并保留 maxhp_up 加成 */
@@ -1367,6 +1368,9 @@ const Battle = (function () {
       target.maxHp = Math.round(target.maxHp * hpK);
       target.hp = Math.round(target.hp * hpK);
       target.atk = Math.round(target.atk * atkK);
+      /* 记进累积倍率：之后抽等级卡重算上限时不会把这次加成丢掉 */
+      target.runeMulHp = (target.runeMulHp || 1) * hpK;
+      target.runeMulAtk = (target.runeMulAtk || 1) * atkK;
       UI.refresh(st);
     } else if (card.kind === 'buffAll') {
       const lv = 6;   /* 固定按 6 级强度 */

@@ -435,9 +435,12 @@ const Battle = (function () {
         target.form = 'yin';
         target.avatarUrl = 'assets/avatars/zhaohui_yin.png';
         if (ycs) {
-          target.maxHp = ycs.hp;
-          target.atk = ycs.atk;
+          /* 变身后仍保留星级 / 魔符（含肉鸽累积倍率），只换基础曲线 */
+          const starKy = (typeof starMult === 'function') ? starMult(target.stars || 0) : 1;
+          const atkKy = (1 + (((target.runeFx && target.runeFx.atkPct) || 0) / 100)) * (target.runeMulAtk || 1);
+          target.atk = Math.round(ycs.atk * starKy * atkKy);
         }
+        recalcMaxHp(target);          /* form 已切到 yin，按阴形态基础值重算 */
         target.hp = target.maxHp;
         target.alive = true;
         if (typeof UI.rebuildChar === 'function') UI.rebuildChar(st, target);   /* 参数是 (st, char) */
@@ -468,6 +471,9 @@ const Battle = (function () {
       target.hp = 0;
       const revenge = statusOf(target, 'vengeance');
       target.statuses = [];
+      /* 清空状态后把 maxhp_up 的临时上限一并收回，避免死亡后上限虚高 */
+      recalcMaxHp(target);
+      target.hp = 0;             /* 重算会把 hp 抬到 0 以上，这里再压回去 */
       UI.refresh(st);
       UI.log(nameHtml(target) + ' 倒下了！', 'log-ko');
       Sfx.ko();

@@ -1249,11 +1249,17 @@ const Battle = (function () {
     if (typeof RogueUI === 'undefined' || !RogueUI.choose) return;
     const allies = st.chars.filter((c) => c.side === 'ally' && c.alive);
     if (!allies.length) return;
-    const drawCards = function () {
+    const drawCards = function (prev) {
       const live = st.chars.filter((c) => c.side === 'ally' && c.alive);
       const allMaxNow = live.length > 0 && live.every((c) => (c.rogueSkillLv || 0) >= 6);
       const typesNow = ROGUE.drawTypes(allMaxNow);
-      return typesNow.map((t) => makeRogueCard(t, live.length ? live : allies));
+      return typesNow.map(function (t, i) {
+        /* 同一格原本是魔符卡时，新卡的稀有度不能低于它 */
+        const before = prev && prev[i];
+        const minR = (before && before.type === 'rune' && typeof before.rarity === 'number')
+          ? before.rarity : -1;
+        return makeRogueCard(t, live.length ? live : allies, minR);
+      });
     };
     const rerollOn = (typeof PlayerState !== 'undefined' && PlayerState.isUnlocked)
       ? PlayerState.isUnlocked('reroll') : false;
@@ -1269,7 +1275,7 @@ const Battle = (function () {
     UI.log('　<span class="tag-turn">★</span> 肉鸽强化：' + card.name + ' — ' + card.title, 'log-sys');
   }
 
-  function makeRogueCard(t, allies) {
+  function makeRogueCard(t, allies, minRarity) {
     const tier = ROGUE.rollTier();
     if (t.id === 'buff') {
       if (rnd() < 0.5) {
@@ -1282,7 +1288,9 @@ const Battle = (function () {
         title: '全体回复 ' + pct + '%', desc: '全队回复 ' + pct + '%' };
     }
     if (t.id === 'rune') {
-      const r = ROGUE.rollRuneRarity();
+      /* 重置卡牌时稀有度只升不降：低于上限的一律抬到上限 */
+      let r = ROGUE.rollRuneRarity();
+      if (typeof minRarity === 'number' && r < minRarity) r = minRarity;
       const idx = Math.floor(rnd() * RUNE.DEFS.length) % RUNE.DEFS.length;
       const def = RUNE.DEFS[idx];
       return { type: 'rune', name: t.name, sprite: t.sprite, needTarget: true, kind: 'rune', rarity: r, runeIdx: idx,

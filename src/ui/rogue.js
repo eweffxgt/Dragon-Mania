@@ -64,7 +64,7 @@ const RogueUI = (function () {
         btn.textContent = '重置卡牌';
         btn.addEventListener('click', function () {
           if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
-          const fresh = opts.onReroll();
+          const fresh = opts.onReroll(list);   /* 传当前卡牌，供引擎比对稀有度 */
           if (fresh && fresh.length) paint(fresh);
         });
         listEl.parentNode.appendChild(btn);

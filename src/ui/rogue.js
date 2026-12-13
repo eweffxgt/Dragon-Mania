@@ -33,24 +33,46 @@ const RogueUI = (function () {
   }
 
   /* 三选一：cards = [{type, title, desc, img}]，返回选中的下标 */
-  function choose(cards) {
+  function choose(cards, opts) {
+    opts = opts || {};
     if (!modalEl) init();
     if (!modalEl || !listEl) return Promise.resolve(0);
-    listEl.innerHTML = '';
-    if (tipEl) tipEl.textContent = '选择一张强化';
-    cards.forEach(function (c, i) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'rogue-card';
-      b.innerHTML =
-        '<span class="rc-img"><img src="assets/rogue-cards.png" alt="" style="transform:translateX(-' + (25 * (c.sprite || 0)) + '%)"></span>' +
-        '<span class="rc-box-2"><b>' + c.title + '</b><i>' + c.desc + '</i><em>' + c.name + '</em></span>';
-      b.addEventListener('click', function () {
-        if (typeof Sfx !== 'undefined' && Sfx.select) Sfx.select();
-        finish(i);
+
+    function paint(list) {
+      listEl.innerHTML = '';
+      list.forEach(function (c, i) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'rogue-card';
+        b.innerHTML =
+          '<span class="rc-img"><img src="assets/rogue-cards.png" alt="" style="transform:translateX(-' + (25 * (c.sprite || 0)) + '%)"></span>' +
+          '<span class="rc-box-2"><b>' + c.title + '</b><i>' + c.desc + '</i><em>' + c.name + '</em></span>';
+        b.addEventListener('click', function () {
+          if (typeof Sfx !== 'undefined' && Sfx.select) Sfx.select();
+          finish(i);
+        });
+        listEl.appendChild(b);
       });
-      listEl.appendChild(b);
-    });
+      /* 彩蛋：01210 解锁的卡牌重置按钮 */
+      var old = document.getElementById('rogueRerollBtn');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      if (opts.unlocked && typeof opts.onReroll === 'function') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'rogueRerollBtn';
+        btn.className = 'rogue-reroll';
+        btn.textContent = '重置卡牌';
+        btn.addEventListener('click', function () {
+          if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
+          const fresh = opts.onReroll();
+          if (fresh && fresh.length) paint(fresh);
+        });
+        listEl.parentNode.appendChild(btn);
+      }
+    }
+
+    if (tipEl) tipEl.textContent = '选择一张强化';
+    paint(cards);
     modalEl.classList.remove('hidden');
     return new Promise(function (res) { resolver = res; });
   }

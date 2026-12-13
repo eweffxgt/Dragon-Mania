@@ -2269,3 +2269,14 @@ canvas.sprite-full {
   padding: 0 !important;
   box-sizing: border-box;
 }
+
+/* 肉鸽三选一：卡牌重置按钮（彩蛋 01210 解锁） */
+.rogue-reroll {
+  display: block; margin: 14px auto 0; padding: 6px 18px;
+  background: #46021c; color: #ffbf29;
+  border: 3px solid #ffbf29; border-radius: 4px;
+  font-family: inherit; font-size: 13px; letter-spacing: 1px;
+  cursor: pointer;
+}
+.rogue-reroll:hover { background: #6a0329; }
+.rogue-reroll:active { transform: translateY(1px); }

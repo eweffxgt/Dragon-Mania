@@ -342,6 +342,14 @@
       eggResult('昭晦龙 已加入图鉴');
       return;
     }
+    if (code === '01210') {
+      if (typeof PlayerState !== 'undefined') {
+        PlayerState.setUnlocked('reroll', true);
+        PlayerState.save();
+      }
+      eggResult('肉鸽卡牌重置 已解锁');
+      return;
+    }
     if (code === '00110') {
       closeResetConfirm();
       if (typeof PlayerState !== 'undefined') {

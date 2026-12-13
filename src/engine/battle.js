@@ -1242,10 +1242,15 @@ const Battle = (function () {
     if (typeof RogueUI === 'undefined' || !RogueUI.choose) return;
     const allies = st.chars.filter((c) => c.side === 'ally' && c.alive);
     if (!allies.length) return;
-    const allMax = allies.every((c) => (c.rogueSkillLv || 0) >= 6);
-    const types = ROGUE.drawTypes(allMax);
-    const cards = types.map((t) => makeRogueCard(t, allies));
-    const pick = await RogueUI.choose(cards);
+    const drawCards = function () {
+      const live = st.chars.filter((c) => c.side === 'ally' && c.alive);
+      const allMaxNow = live.length > 0 && live.every((c) => (c.rogueSkillLv || 0) >= 6);
+      const typesNow = ROGUE.drawTypes(allMaxNow);
+      return typesNow.map((t) => makeRogueCard(t, live.length ? live : allies));
+    };
+    const rerollOn = (typeof PlayerState !== 'undefined' && PlayerState.isUnlocked)
+      ? PlayerState.isUnlocked('reroll') : false;
+    const pick = await RogueUI.choose(drawCards(), { unlocked: rerollOn, onReroll: drawCards });
     const card = cards[pick];
     if (!card) return;
 

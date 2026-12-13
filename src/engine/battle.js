@@ -1322,10 +1322,14 @@ const Battle = (function () {
       const b = (typeof CHAR_BASE !== 'undefined') ? CHAR_BASE[target.name] : null;
       const cs = (typeof curveStats === 'function') ? curveStats(target.level, b && b.hp100, b && b.atk100) : null;
       if (cs) {
+        /* 升级必须保留星级与魔符加成，否则抽一张等级卡反而掉血上限 */
         const ratio = target.maxHp > 0 ? target.hp / target.maxHp : 1;
-        target.maxHp = cs.hp;
-        target.atk = cs.atk;
-        target.hp = Math.round(cs.hp * ratio);
+        const starK2 = (typeof starMult === 'function') ? starMult(target.stars || 0) : 1;
+        const hpK2 = 1 + (((target.runeFx && target.runeFx.hpPct) || 0) / 100);
+        const atkK2 = 1 + (((target.runeFx && target.runeFx.atkPct) || 0) / 100);
+        target.maxHp = Math.round(cs.hp * starK2 * hpK2);
+        target.atk = Math.round(cs.atk * starK2 * atkK2);
+        target.hp = Math.round(target.maxHp * ratio);
       }
       if (typeof UI.rebuildChar === 'function') UI.rebuildChar(st, target);
     } else if (card.kind === 'healAll') {

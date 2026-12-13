@@ -37,12 +37,7 @@ const RuneUp = (function () {
 
   function el(id) { return document.getElementById(id); }
 
-  function fmt(n) {
-    n = Math.round(n);
-    if (n >= 100000000) return (n / 100000000) + '亿';
-    if (n >= 10000) return (n / 10000) + '万';
-    return String(n);
-  }
+  function fmt(n) { return (typeof fmtNum === 'function') ? fmtNum(n) : String(Math.round(n)); }
 
   function tip(text) {
     var t = el('rnTip');

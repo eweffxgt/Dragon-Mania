@@ -363,14 +363,24 @@ function elementNames(list) {
   return list.map(function (e) { return ELEMENTS[e] ? ELEMENTS[e].name : e; }).join(' ');
 }
 
-/** 大数字缩写：20566463673 → 205.7亿 */
+/** 大数字缩写：20566463673 → 20.57b（单位 k/m/b/t/q） */
 function fmtNum(n) {
   n = Math.round(n);
   var neg = n < 0;
   if (neg) n = -n;
-  var out;
-  if (n >= 100000000) out = (n / 100000000).toFixed(1) + '亿';
-  else if (n >= 10000) out = (n / 10000).toFixed(1) + '万';
-  else out = String(n);
+  var UNITS = [[1e15, 'q'], [1e12, 't'], [1e9, 'b'], [1e6, 'm'], [1e3, 'k']];
+  var out = String(n);
+  for (var i = 0; i < UNITS.length; i++) {
+    if (n < UNITS[i][0]) continue;
+    var idx = i;
+    var v = n / UNITS[idx][0];
+    /* 999.6k 这种进位成 1m，避免出现 1000k */
+    if (v >= 999.5 && idx > 0) { idx -= 1; v = n / UNITS[idx][0]; }
+    var d = v >= 100 ? 0 : (v >= 10 ? 1 : 2);
+    var txt = v.toFixed(d);
+    if (txt.indexOf('.') >= 0) txt = txt.replace(/0+$/, '').replace(/\.$/, '');
+    out = txt + UNITS[idx][1];
+    break;
+  }
   return neg ? '-' + out : out;
 }

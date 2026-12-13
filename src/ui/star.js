@@ -60,18 +60,7 @@ const StarUp = (function () {
     return (e ? e.name : '未知') + '水晶';
   }
 
-  function fmt(n) {
-    n = Math.round(n);
-    if (n >= 100000000) {
-      var y = n / 100000000;
-      return (y % 1 === 0 ? y : y.toFixed(1)) + '亿';
-    }
-    if (n >= 10000) {
-      var w = n / 10000;
-      return (w % 1 === 0 ? w : w.toFixed(1)) + '万';
-    }
-    return String(n);
-  }
+  function fmt(n) { return (typeof fmtNum === 'function') ? fmtNum(n) : String(Math.round(n)); }
 
   function tip(text) {
     var t = el('stTip');

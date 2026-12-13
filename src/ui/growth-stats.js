@@ -10,11 +10,7 @@ const GrowthStats = (function () {
 
   /* 大数字压缩：12.34 亿 / 5678 万 / 8532 */
   function fmt(n) {
-    n = Math.round(Number(n) || 0);
-    if (n >= 1e12) return (n / 1e12).toFixed(2) + ' 万亿';
-    if (n >= 1e8) return (n / 1e8).toFixed(2) + ' 亿';
-    if (n >= 1e4) return (n / 1e4).toFixed(1) + ' 万';
-    return String(n);
+    return (typeof fmtNum === 'function') ? fmtNum(n) : String(Math.round(Number(n) || 0));
   }
 
   /* 已装备魔符的生命 / 攻击百分比之和 */

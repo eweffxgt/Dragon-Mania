@@ -150,9 +150,9 @@ const Battle = (function () {
     /* 生命上限只在【首次获得】时加上去；刷新只延长时间，不再叠倍 */
     if (def.id === 'maxhp_up' && isNew) {
       const add = Math.round(char.maxHp * ((def.value || 0) / 100));
+      s.hpAdd = (s.hpAdd || 0) + add;
       char.maxHp += add;
       char.hp += add;
-      s.hpAdd = (s.hpAdd || 0) + add;
     }
 
     /* 魔符「魔镜」：把落在自己身上的负面效果复制给施放者 */
@@ -173,6 +173,23 @@ const Battle = (function () {
     return s;
   }
 
+  /* 重算血量上限：基础曲线 × 星级 × 魔符 + 所有 maxhp_up 的加成
+     避免「先扣上限、后又重算」导致上限被扣成个位数 */
+  function recalcMaxHp(char) {
+    if (!char) return;
+    const b = (typeof CHAR_BASE !== 'undefined') ? CHAR_BASE[char.name] : null;
+    if (!b) return;
+    const base = (char.form === 'yin' && b.yin) ? b.yin : b;
+    const cs = (typeof curveStats === 'function') ? curveStats(char.level, base.hp100, base.atk100) : null;
+    if (!cs) return;
+    const starK = (typeof starMult === 'function') ? starMult(char.stars || 0) : 1;
+    const hpK = 1 + (((char.runeFx && char.runeFx.hpPct) || 0) / 100);
+    let maxHp = Math.round(cs.hp * starK * hpK);
+    (char.statuses || []).forEach(function (st) { if (st && st.hpAdd) maxHp += st.hpAdd; });
+    char.maxHp = Math.max(1, maxHp);
+    if (char.hp > char.maxHp) char.hp = char.maxHp;
+  }
+
   /* 状态倒计时。
    * filter 为空 = 全部状态 -1；传函数 = 只结算匹配的状态。
    * 到期时要把 maxhp_up 加的上限扣回去。 */
@@ -184,12 +201,12 @@ const Battle = (function () {
       if (s.turns <= 0) removed.push(s);
     });
     char.statuses = char.statuses.filter((s) => s.turns > 0);
+    let needRecalc = false;
     removed.forEach((s) => {
-      if (s.id === 'maxhp_up' && s.hpAdd) {
-        char.maxHp = Math.max(1, char.maxHp - s.hpAdd);
-        char.hp = Math.min(char.hp, char.maxHp);
-      }
+      if (s.id === 'maxhp_up' && s.hpAdd) needRecalc = true;
     });
+    /* 到期后按「基础值 + 剩余 hpAdd」重算，避免叠加时被重复扣减 */
+    if (needRecalc) recalcMaxHp(char);
     return removed.length;
   }
 
@@ -1332,11 +1349,10 @@ const Battle = (function () {
       if (cs) {
         /* 升级必须保留星级与魔符加成，否则抽一张等级卡反而掉血上限 */
         const ratio = target.maxHp > 0 ? target.hp / target.maxHp : 1;
-        const starK2 = (typeof starMult === 'function') ? starMult(target.stars || 0) : 1;
-        const hpK2 = 1 + (((target.runeFx && target.runeFx.hpPct) || 0) / 100);
         const atkK2 = 1 + (((target.runeFx && target.runeFx.atkPct) || 0) / 100);
-        target.maxHp = Math.round(cs.hp * starK2 * hpK2);
+        const starK2 = (typeof starMult === 'function') ? starMult(target.stars || 0) : 1;
         target.atk = Math.round(cs.atk * starK2 * atkK2);
+        recalcMaxHp(target);                 /* 重算上限并保留 maxhp_up 加成 */
         target.hp = Math.round(target.maxHp * ratio);
       }
       if (typeof UI.rebuildChar === 'function') UI.rebuildChar(st, target);

@@ -38,7 +38,10 @@ const RogueUI = (function () {
     if (!modalEl) init();
     if (!modalEl || !listEl) return Promise.resolve(0);
 
+    var current = cards;      /* 当前显示的卡牌（重 roll 后更新） */
+
     function paint(list) {
+      current = list;
       listEl.innerHTML = '';
       list.forEach(function (c, i) {
         const b = document.createElement('button');
@@ -64,7 +67,7 @@ const RogueUI = (function () {
         btn.textContent = '重置卡牌';
         btn.addEventListener('click', function () {
           if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
-          const fresh = opts.onReroll(list);   /* 传当前卡牌，供引擎比对稀有度 */
+          const fresh = opts.onReroll(current);   /* 传当前显示的卡牌，供引擎比对稀有度 */
           if (fresh && fresh.length) paint(fresh);
         });
         listEl.parentNode.appendChild(btn);

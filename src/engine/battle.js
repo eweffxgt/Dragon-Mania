@@ -1253,12 +1253,13 @@ const Battle = (function () {
       const live = st.chars.filter((c) => c.side === 'ally' && c.alive);
       const allMaxNow = live.length > 0 && live.every((c) => (c.rogueSkillLv || 0) >= 6);
       const typesNow = ROGUE.drawTypes(allMaxNow);
-      return typesNow.map(function (t, i) {
-        /* 同一格原本是魔符卡时，新卡的稀有度不能低于它 */
-        const before = prev && prev[i];
-        const minR = (before && before.type === 'rune' && typeof before.rarity === 'number')
-          ? before.rarity : -1;
-        return makeRogueCard(t, live.length ? live : allies, minR);
+      /* 稀有度下限：取当前这一批里最高的魔符稀有度（不按格子，避免换位后掉档） */
+      let floorR = -1;
+      (prev || []).forEach(function (c) {
+        if (c && c.type === 'rune' && typeof c.rarity === 'number' && c.rarity > floorR) floorR = c.rarity;
+      });
+      return typesNow.map(function (t) {
+        return makeRogueCard(t, live.length ? live : allies, floorR);
       });
     };
     const rerollOn = (typeof PlayerState !== 'undefined' && PlayerState.isUnlocked)

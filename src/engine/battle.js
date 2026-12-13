@@ -1249,18 +1249,25 @@ const Battle = (function () {
     if (typeof RogueUI === 'undefined' || !RogueUI.choose) return;
     const allies = st.chars.filter((c) => c.side === 'ally' && c.alive);
     if (!allies.length) return;
+    /* 本次三选一里出现过的最高魔符稀有度：只记录、不回落，
+       这样即使中间刷出全是其它类型的卡，之后再刷也不会掉档 */
+    let bestRune = -1;
     const drawCards = function (prev) {
       const live = st.chars.filter((c) => c.side === 'ally' && c.alive);
       const allMaxNow = live.length > 0 && live.every((c) => (c.rogueSkillLv || 0) >= 6);
       const typesNow = ROGUE.drawTypes(allMaxNow);
-      /* 稀有度下限：取当前这一批里最高的魔符稀有度（不按格子，避免换位后掉档） */
-      let floorR = -1;
+      /* 先把上一批里的魔符稀有度并入下限 */
       (prev || []).forEach(function (c) {
-        if (c && c.type === 'rune' && typeof c.rarity === 'number' && c.rarity > floorR) floorR = c.rarity;
+        if (c && c.type === 'rune' && typeof c.rarity === 'number' && c.rarity > bestRune) bestRune = c.rarity;
       });
-      return typesNow.map(function (t) {
-        return makeRogueCard(t, live.length ? live : allies, floorR);
+      const out = typesNow.map(function (t) {
+        return makeRogueCard(t, live.length ? live : allies, bestRune);
       });
+      /* 本批新刷出的魔符卡再抬高下限，供下一次重置使用 */
+      out.forEach(function (c) {
+        if (c && c.type === 'rune' && typeof c.rarity === 'number' && c.rarity > bestRune) bestRune = c.rarity;
+      });
+      return out;
     };
     const rerollOn = (typeof PlayerState !== 'undefined' && PlayerState.isUnlocked)
       ? PlayerState.isUnlocked('reroll') : false;

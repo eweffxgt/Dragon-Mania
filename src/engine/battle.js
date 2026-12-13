@@ -94,6 +94,13 @@ const Battle = (function () {
   function applyStatus(char, def) {
     if (!char.alive) return null;
 
+    /* 反伤光环的间接减伤：技能表里写的是系数（0.30 = 攻击力 30%），这里换算成绝对值 */
+    if (def.id === 'retaliate' && def.indirect > 0 && def.indirect < 1) {
+      const cs0 = (S && S.byUid && def.casterUid) ? S.byUid[def.casterUid] : null;
+      const atkRef = cs0 ? (cs0.atk || 0) : 0;
+      def = Object.assign({}, def, { indirect: Math.round(atkRef * def.indirect) });
+    }
+
     /* 魔符：按施法者 / 承受者调整效果强度 */
     if (typeof RuneFx !== 'undefined' && (def.value || 0) > 0) {
       const meta0 = STATUSES[def.id];
@@ -1344,7 +1351,8 @@ const Battle = (function () {
             const k = (op.k == null ? 0 : op.k);
             const v = Math.max(1, Math.round(base * k));
             if (op.id === 'shield' || op.id === 'guard' || op.id === 'regen' ||
-                op.id === 'maxhp_up' || op.id === 'poison' || op.id === 'burn') {
+                op.id === 'maxhp_up' || op.id === 'poison' || op.id === 'burn' ||
+                op.id === 'retaliate' || op.id === 'vengeance') {
               def.value = v;
             }
             if (op.id === 'maxhp_up') def.hpAdd = v;

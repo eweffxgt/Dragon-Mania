@@ -37,6 +37,28 @@ function guideSort(list) {
   return arr;
 }
 
+/* 昭晦龙解锁后固定排在「烈焰龙」前一位 */
+function placeZhaohui(list) {
+  var isUnlocked = function (key) {
+    return (typeof PlayerState !== 'undefined' && PlayerState.isUnlocked)
+      ? PlayerState.isUnlocked(key) : false;
+  };
+  if (!isUnlocked('zhaohui')) return list;
+  var z = null;
+  var rest = [];
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].locked === 'zhaohui') z = list[i]; else rest.push(list[i]);
+  }
+  if (!z) return list;
+  var at = -1;
+  for (var k = 0; k < rest.length; k++) {
+    if (rest[k].name === '烈焰龙') { at = k; break; }
+  }
+  if (at < 0) at = 0;
+  rest.splice(at, 0, z);
+  return rest;
+}
+
 /* 可见角色列表：未解锁的彩蛋角色被过滤，解锁后排到第一位 */
 /* 含未解锁角色（图鉴用，暗沉显示） */
 function GUIDE_LIST_ALL() {
@@ -47,7 +69,7 @@ function GUIDE_LIST_ALL() {
   var list = guideSort(GUIDE_DEX.slice());
   var unlocked = list.filter(function (d) { return !d.locked || isUnlocked(d.locked); });
   var locked = list.filter(function (d) { return d.locked && !isUnlocked(d.locked); });
-  return unlocked.concat(locked);
+  return placeZhaohui(unlocked).concat(locked);
 }
 
 function GUIDE_LIST() {
@@ -57,10 +79,8 @@ function GUIDE_LIST() {
   };
   var list = GUIDE_DEX.filter(function (d) { return !d.locked || isUnlocked(d.locked); });
   list = guideSort(list);
-  /* 只有彩蛋龙（昭晦龙）解锁后置顶；繁育解锁的龙（烟雾龙）按元素顺序排 */
-  var first = list.filter(function (d) { return d.locked === 'zhaohui'; });
-  var rest = list.filter(function (d) { return d.locked !== 'zhaohui'; });
-  return first.concat(rest);
+  /* 昭晦龙插到烈焰龙前一位，其余按元素排序 */
+  return placeZhaohui(list);
 }
 
 const GUIDE_DEX = [

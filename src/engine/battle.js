@@ -11,7 +11,7 @@
 var MAX_ROUND = 80;        /* 回合上限 */
 var ESCALATE = 0.08;       /* 白热化后每回合伤害递增 */
 var ESCALATE_FROM = 10;    /* 从第几回合开始白热化 */
-var CLEAR_KILLS = { classic: 30, hell: 20 };   /* 经典/地狱的通关击杀数 */
+var CLEAR_KILLS = { classic: 120, hell: 120 };   /* 经典/地狱的通关击杀数 */
 const Battle = (function () {
   'use strict';
 

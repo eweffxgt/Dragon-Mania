@@ -91,25 +91,6 @@ button { font-family: inherit; }
   background: url(../assets/frame.png) center center / 100% 100% no-repeat;
 }
 
-/* CRT 扫描线 */
-.scanlines {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 900;
-  pointer-events: none;
-  opacity: 0.2;
-  background: repeating-linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.4) 0px,
-    rgba(0, 0, 0, 0.4) 1px,
-    rgba(0, 0, 0, 0) 1px,
-    rgba(0, 0, 0, 0) 2px
-  );
-}
-
 /* ================= 三栏 ================= */
 .side {
   position: absolute;

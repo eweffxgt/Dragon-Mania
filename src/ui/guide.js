@@ -94,7 +94,6 @@ const Guide = (function () {
     render();
     var s = el('guideScreen');
     if (s) s.classList.remove('hidden');
-    if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
   }
 
   function close() {
@@ -106,14 +105,12 @@ const Guide = (function () {
     if (page <= 0) return;
     page--;
     render();
-    if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
   }
 
   function next() {
     if (page >= pageCount() - 1) return;
     page++;
     render();
-    if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
   }
 
   function bind() {

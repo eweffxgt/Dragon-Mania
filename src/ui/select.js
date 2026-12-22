@@ -94,7 +94,6 @@ const Select = (function () {
     if (!strip) return;
     var step = Math.max(80, Math.round(strip.clientWidth / 2));
     strip.scrollLeft += dir * step;
-    if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
   }
 
   function pickByName(name) {
@@ -106,7 +105,6 @@ const Select = (function () {
     if (picks.indexOf(ch) >= 0) return;
 
     picks.push(ch);
-    if (typeof Sfx !== 'undefined' && Sfx.select) Sfx.select();
     render();
 
     if (picks.length === 3) askConfirm();
@@ -132,7 +130,6 @@ const Select = (function () {
   function confirmYes() {
     hideConfirm();
     var team = picks.slice();
-    if (typeof Sfx !== 'undefined' && Sfx.select) Sfx.select();
     close();
     if (Select.onConfirm) Select.onConfirm(team);
   }
@@ -140,7 +137,6 @@ const Select = (function () {
   function confirmNo() {
     hideConfirm();
     picks = [];
-    if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
     render();
   }
 
@@ -175,7 +171,6 @@ const Select = (function () {
     if (no) no.addEventListener('click', confirmNo);
     if (back) {
       back.addEventListener('click', function () {
-        if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
         close();
         if (Select.onClose) Select.onClose();
       });

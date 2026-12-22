@@ -160,7 +160,6 @@ const RuneUp = (function () {
       cells[i].addEventListener('click', function (e) {
         var idx = Number(e.currentTarget.getAttribute('data-idx'));
         selected = idx;
-        if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
         openAction(list[idx]);
       });
     }
@@ -173,7 +172,6 @@ const RuneUp = (function () {
         if (!eq[s]) return;
         PlayerState.unequipRune(current.name, s);
         PlayerState.save();
-        if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
         render();
       });
     }
@@ -188,7 +186,6 @@ const RuneUp = (function () {
       btns[m].addEventListener('click', function (e) {
         var act = e.currentTarget.getAttribute('data-act');
         if (act === 'rune') return;
-        if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
         if (RuneUp.onGrowth) RuneUp.onGrowth(act, e.currentTarget.textContent, current);
       });
     }
@@ -237,7 +234,6 @@ const RuneUp = (function () {
     PlayerState.combineRune(actionRec.t, actionRec.r);
     PlayerState.save();
     closeAction();
-    if (typeof Sfx !== 'undefined' && Sfx.select) Sfx.select();
     tip('合成成功');
     selected = null;
     render();
@@ -256,7 +252,6 @@ const RuneUp = (function () {
     }
     PlayerState.save();
     closeAction();
-    if (typeof Sfx !== 'undefined' && Sfx.select) Sfx.select();
     tip('已装备');
     selected = null;
     render();
@@ -293,7 +288,6 @@ const RuneUp = (function () {
     var b = el('rnBack');
     if (b) {
       b.addEventListener('click', function () {
-        if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
         close();
         if (RuneUp.onClose) RuneUp.onClose();
       });

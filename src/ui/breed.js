@@ -57,7 +57,6 @@ const BreedUI = (function () {
           if (ev) { ev.preventDefault(); ev.stopPropagation(); }
           var idx = parseInt(btn.getAttribute('data-idx'), 10);
           pickFrom(side, idx);
-          if (Sfx && Sfx.click) Sfx.click();
         };
       })(slots[i]);
     }
@@ -138,7 +137,6 @@ const BreedUI = (function () {
           var btn = ev.target.closest ? ev.target.closest('.breed-slot') : null;
           if (!btn || !btn.getAttribute('data-idx')) return;
           pickFrom(side, parseInt(btn.getAttribute('data-idx'), 10));
-          if (Sfx && Sfx.click) Sfx.click();
         });
       }
       var up = document.getElementById('breed' + cap + 'Up');
@@ -167,7 +165,6 @@ const BreedUI = (function () {
     if (go && !go.getAttribute('data-bound')) {
       go.setAttribute('data-bound', '1');
       go.addEventListener('click', function () {
-        if (Sfx && Sfx.select) Sfx.select();
         if (!leftParent || !rightParent) { toast('请选择父母本'); return; }
         var list = BREED.candidates(leftParent, rightParent);
         if (!list.length) { toast('这组合无法繁育'); return; }

@@ -184,7 +184,6 @@ const StarUp = (function () {
       btns[k].addEventListener('click', function (e) {
         var act = e.currentTarget.getAttribute('data-act');
         if (act === 'star') return;
-        if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
         if (StarUp.onGrowth) StarUp.onGrowth(act, e.currentTarget.textContent, current);
       });
     }
@@ -214,7 +213,6 @@ const StarUp = (function () {
     }
     if (dialog) dialog.classList.remove('hidden');
     pendingConfirm = true;
-    if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
   }
 
   function closeConfirm() {
@@ -237,7 +235,6 @@ const StarUp = (function () {
     }
     st.stars = stars + 1;
     PlayerState.save();
-    if (typeof Sfx !== 'undefined' && Sfx.select) Sfx.select();
     tip('升星成功 → ' + st.stars + ' 星');
     render();
   }
@@ -254,7 +251,6 @@ const StarUp = (function () {
     wallet.gold -= price;
     PlayerState.addCrystal(ele, n);
     PlayerState.save();
-    if (typeof Sfx !== 'undefined' && Sfx.select) Sfx.select();
     tip('购买成功：+' + fmt(n) + ' ' + crystalName(ele));
     render();
   }
@@ -287,7 +283,6 @@ const StarUp = (function () {
     var b = el('stBack');
     if (b) {
       b.addEventListener('click', function () {
-        if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
         close();
         if (StarUp.onClose) StarUp.onClose();
       });

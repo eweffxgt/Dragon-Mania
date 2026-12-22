@@ -52,7 +52,7 @@ function copyDir(src, dst, skipNames, skipped) {
 /* 1) index.html */
 let html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 html = html.replace(/<!-- 网页版强制全屏增强：小工具版本（dist\/index\.html）不加载这一行 -->\s*\n/, "");
-html = html.replace(/\s*<script defer src="\.\/src\/ui\/fullscreen\.js"><\/script>/g, "");
+html = html.replace(/\s*<script defer src="\.\/src\/ui\/fullscreen\.js(?:\?v=\d+)?"><\/script>/g, "");
 html = html.replace('<button id="btnFull" class="px-btn">全屏</button>',
                     '<button id="btnAuto" class="px-btn">自动 关</button>');
 fs.mkdirSync(DIST, { recursive: true });

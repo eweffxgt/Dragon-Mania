@@ -57,7 +57,7 @@
   function boot() {
     /* 网页版把「自动」按钮换成了「全屏」，这里要能容忍它不存在 */
     const btnAuto = document.getElementById('btnAuto');
-    const btnSound = document.getElementById('btnSound');
+    Sfx.bind();
     const btnRestart = document.getElementById('btnRestart');
 
     /* 调试用 URL 参数：?auto=1 自动战斗   ?speed=2 加速 */
@@ -79,20 +79,11 @@
         const on = Battle.setAuto(!Battle.isAuto());
         btnAuto.textContent = '自动 ' + (on ? '开' : '关');
         btnAuto.classList.toggle('on', on);
-        Sfx.click();
       });
     }
 
-    btnSound.addEventListener('click', () => {
-      const on = Sfx.toggle();
-      btnSound.textContent = '音效 ' + (on ? '开' : '关');
-      btnSound.classList.toggle('on', on);
-      if (on) Sfx.click();
-    });
-
     /* 重开 = 离开战斗：先确认，再按已击杀数结算 */
     btnRestart.addEventListener('click', () => {
-      Sfx.click();
       const d = el('leaveConfirm');
       if (d) { d.style.zIndex = '2000'; d.classList.remove('hidden'); }
     });
@@ -102,7 +93,6 @@
       leaveYes.addEventListener('click', () => {
         const d = el('leaveConfirm');
         if (d) d.classList.add('hidden');
-        Sfx.select();
         if (typeof Battle !== 'undefined' && Battle.quit) Battle.quit();
       });
     }
@@ -110,7 +100,6 @@
       leaveNo.addEventListener('click', () => {
         const d = el('leaveConfirm');
         if (d) d.classList.add('hidden');
-        Sfx.click();
       });
     }
 
@@ -125,6 +114,7 @@
       }
       if (e.key === '1' || e.key === '2' || e.key === '3') {
         e.preventDefault();
+        if (e.repeat) return;
         Sfx.select();
         Battle.chooseCard(Number(e.key) - 1);
         return;
@@ -387,25 +377,21 @@
 
     if (fight) {
       fight.addEventListener('click', function () {
-        Sfx.select();
         showMode();             /* 先进模式选择，再选阵容 */
       });
     }
     if (manage) {
       manage.addEventListener('click', function () {
-        Sfx.click();
         showGrowMode();
       });
     }
     if (guide) {
       guide.addEventListener('click', function () {
-        Sfx.click();
         Guide.open();
       });
     }
     if (back) {
       back.addEventListener('click', function () {
-        Sfx.click();
         const sub = el('subScreen');
         if (sub) sub.classList.add('hidden');
         Manage.open();
@@ -458,7 +444,6 @@
       const btn = el(id);
       if (!btn) return;
       btn.addEventListener('click', function () {
-        Sfx.select();
         battleMode = modeMap[id];
         Select.open();
       });
@@ -466,7 +451,6 @@
     /* 养成模式三张卡 */
     const growUp = el('growUpgrade');
     if (growUp) growUp.addEventListener('click', function () {
-      Sfx.select();
       /* 先隐藏养成模式选择层，否则它会盖在管理界面上面 */
       ['growScreen', 'breedScreen', 'trophyScreen'].forEach(function (id) {
         const n = el(id);
@@ -475,18 +459,17 @@
       Manage.open();
     });
     const growBreed = el('growBreed');
-    if (growBreed) growBreed.addEventListener('click', function () { Sfx.select(); BreedUI.open(); });
+    if (growBreed) growBreed.addEventListener('click', function () { BreedUI.open(); });
     const growTrophy = el('growTrophy');
-    if (growTrophy) growTrophy.addEventListener('click', function () { Sfx.select(); TrophyUI.open(); });
+    if (growTrophy) growTrophy.addEventListener('click', function () { TrophyUI.open(); });
     const growBack = el('growBack');
-    if (growBack) growBack.addEventListener('click', function (ev) { ev.preventDefault(); Sfx.click(); showMenu(); });
+    if (growBack) growBack.addEventListener('click', function (ev) { ev.preventDefault(); showMenu(); });
 
     const trophyBack = el('trophyBack');
-    if (trophyBack) trophyBack.addEventListener('click', function (ev) { ev.preventDefault(); Sfx.click(); TrophyUI.close(); showGrowMode(); });
+    if (trophyBack) trophyBack.addEventListener('click', function (ev) { ev.preventDefault(); TrophyUI.close(); showGrowMode(); });
     [['trophyPrev', -1], ['trophyNext', 1]].forEach(function (pair) {
       const btn = el(pair[0]);
       if (btn) btn.addEventListener('click', function () {
-        Sfx.click();
         const n = Math.max(0, Math.min(TROPHY.TIERS.length - 1, (PlayerState.trophyTier() || 0) + pair[1]));
         TrophyUI.preview(n);
       });
@@ -494,16 +477,15 @@
 
     const breedHome = el('breedHome');
     if (breedHome) breedHome.addEventListener('click', function (ev) {
-      ev.preventDefault(); Sfx.click(); BreedUI.close(); showMenu();
+      ev.preventDefault(); BreedUI.close(); showMenu();
     });
 
     const breedBack = el('breedBack');
-    if (breedBack) breedBack.addEventListener('click', function (ev) { ev.preventDefault(); Sfx.click(); BreedUI.close(); showGrowMode(); });
+    if (breedBack) breedBack.addEventListener('click', function (ev) { ev.preventDefault(); BreedUI.close(); showGrowMode(); });
 
     const modeBack = el('modeBack');
     if (modeBack) modeBack.addEventListener('click', function (ev) {
       ev.preventDefault();
-      Sfx.click();
       showMenu();
     });
     Select.onClose = showMenu;

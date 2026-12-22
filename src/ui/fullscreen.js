@@ -106,7 +106,6 @@
         btn.addEventListener('click', function (e) {
           e.preventDefault();
           e.stopPropagation();
-          if (typeof Sfx !== 'undefined' && Sfx && Sfx.click) Sfx.click();
           if (currentFs()) { userExited = true; exitFs(); }
           else { userExited = false; requestFs(root); }
         });

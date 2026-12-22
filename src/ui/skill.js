@@ -176,7 +176,6 @@ const SkillUp = (function () {
     for (var i = 0; i < rows.length; i++) {
       rows[i].addEventListener('click', function (e) {
         selected = e.currentTarget.getAttribute('data-el');
-        if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
         render();
       });
     }
@@ -193,7 +192,6 @@ const SkillUp = (function () {
       btns[m].addEventListener('click', function (e) {
         var act = e.currentTarget.getAttribute('data-act');
         if (act === 'skill') return;
-        if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
         if (SkillUp.onGrowth) SkillUp.onGrowth(act, e.currentTarget.textContent, current);
       });
     }
@@ -215,7 +213,6 @@ const SkillUp = (function () {
     PlayerState.setSkillLevel(current.name, elId, lv + 1);
     PlayerState.save();
     selected = elId;
-    if (typeof Sfx !== 'undefined' && Sfx.select) Sfx.select();
     tip(elemName(elId) + ' 升到 Lv.' + (lv + 1));
     render();
   }
@@ -247,7 +244,6 @@ const SkillUp = (function () {
     var b = el('skBack');
     if (b) {
       b.addEventListener('click', function () {
-        if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
         close();
         if (SkillUp.onClose) SkillUp.onClose();
       });

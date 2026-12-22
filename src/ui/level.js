@@ -177,7 +177,6 @@ const LevelUp = (function () {
       btns[k].addEventListener('click', function (e) {
         var act = e.currentTarget.getAttribute('data-act');
         if (act === 'level') return;           /* 已经在这一页 */
-        if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
         if (LevelUp.onGrowth) LevelUp.onGrowth(act, e.currentTarget.textContent, current);
       });
     }
@@ -201,7 +200,6 @@ const LevelUp = (function () {
       tip('升级！Lv.' + st.level);
     }
     PlayerState.save();
-    if (typeof Sfx !== 'undefined' && Sfx.select) Sfx.select();
     render();
   }
 
@@ -216,7 +214,6 @@ const LevelUp = (function () {
     wallet.fruit += s.fruit;
     tip('购买成功：+' + fmt(s.fruit) + ' 果实');
     PlayerState.save();
-    if (typeof Sfx !== 'undefined' && Sfx.select) Sfx.select();
     render();
   }
 
@@ -243,7 +240,6 @@ const LevelUp = (function () {
     var b = el('lvBack');
     if (b) {
       b.addEventListener('click', function () {
-        if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
         close();
         if (LevelUp.onClose) LevelUp.onClose();
       });

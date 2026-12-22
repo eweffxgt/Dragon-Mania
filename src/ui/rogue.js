@@ -51,7 +51,6 @@ const RogueUI = (function () {
           '<span class="rc-img"><img src="assets/rogue-cards.png" alt="" style="transform:translateX(-' + (25 * (c.sprite || 0)) + '%)"></span>' +
           '<span class="rc-box-2"><b>' + c.title + '</b><i>' + c.desc + '</i><em>' + c.name + '</em></span>';
         b.addEventListener('click', function () {
-          if (typeof Sfx !== 'undefined' && Sfx.select) Sfx.select();
           finish(c);          /* 直接回传卡牌对象，重 roll 后索引会失效 */
         });
         listEl.appendChild(b);
@@ -66,7 +65,6 @@ const RogueUI = (function () {
         btn.className = 'rogue-reroll';
         btn.textContent = '重置卡牌';
         btn.addEventListener('click', function () {
-          if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
           const fresh = opts.onReroll(current);   /* 传当前显示的卡牌，供引擎比对稀有度 */
           if (fresh && fresh.length) paint(fresh);
         });
@@ -100,7 +98,6 @@ const RogueUI = (function () {
       b.innerHTML = spriteTag('avatar', c.avatarUrl, '', 'width:58px;height:65px') + '<span>' + c.name + '</span>' +
         '<em>Lv.' + c.level + '</em>';
       b.addEventListener('click', function () {
-        if (typeof Sfx !== 'undefined' && Sfx.select) Sfx.select();
         finish(c.uid);
       });
       listEl.appendChild(b);

@@ -387,7 +387,6 @@ const Battle = (function () {
           + (guarded > 0 ? '（石之守护 ' + fmtNum(guarded) + '）' : '')
           + (rtCut > 0 ? '（反伤光环 ' + fmtNum(rtCut) + '）' : ''), 'log-status');
       }
-      Sfx.hit();
     } else if (dmg > 0) {
       UI.log(
         '　' + nameHtml(opts.source) + ' 对 ' + nameHtml(target) + ' 造成 <b class="num">' + fmtNum(dmg) + '</b> 点伤害' +
@@ -398,12 +397,10 @@ const Battle = (function () {
         (absorbed > 0 ? '（护盾吸收 ' + fmtNum(absorbed) + '）' : ''),
         'log-dmg'
       );
-      if (opts.crit) Sfx.crit(); else Sfx.hit();
     } else {
       UI.log('　' + nameHtml(opts.source) + ' 的攻击被 ' + nameHtml(target) + ' 完全挡下'
         + (guarded > 0 ? '（石之守护 ' + fmtNum(guarded) + '）' : '')
         + (absorbed > 0 ? '（护盾 ' + fmtNum(absorbed) + '）' : ''), 'log-status');
-      Sfx.hit();
     }
 
     /* 魔符「征服」：直接命中主目标时概率封印其魔符 1 回合 */
@@ -483,7 +480,6 @@ const Battle = (function () {
       target.hp = 0;             /* 重算会把 hp 抬到 0 以上，这里再压回去 */
       if (!opts.wave) UI.refresh(st);
       UI.log(nameHtml(target) + ' 倒下了！', 'log-ko');
-      Sfx.ko();
       if (opts.wave) {
         opts.wave.delay = 500;
         opts.wave.after.push(() => settleKO(st, target, revenge));
@@ -529,11 +525,12 @@ const Battle = (function () {
   }
 
   // 所有命中在同一轮事件中完成；反伤、击杀奖励、选卡和补位依次处理。
-  async function hitWave(st, actor, element, hits) {
+  async function hitWave(st, actor, element, hits, skill) {
     if (!hits.length || st.over || st.token !== token) return;
     const wave = { delay: 260, after: [] };
+    const sound = { skill };
     const pending = hits.map(({target, k}) => {
-      if (UI.skillFx) UI.skillFx(target.uid, element, false);
+      if (UI.skillFx) UI.skillFx(target.uid, element, false, sound);
       const res = calcDamage(actor, target, element, k);
       return damage(st, target, res.dmg, { crit: res.crit, mult: res.mult, source: actor, wave });
     });
@@ -568,7 +565,6 @@ const Battle = (function () {
       (label ? '（' + label + '）' : ''),
       'log-heal'
     );
-    Sfx.heal();
     await sleep(220);
   }
 
@@ -624,7 +620,7 @@ const Battle = (function () {
     if (ctx.groupAttack || !UI.skillFx || !t.alive || st.byUid[t.uid] !== t ||
         t.side !== ctx.target.side || ctx.shownFx.has(t)) return;
     ctx.shownFx.add(t);
-    UI.skillFx(t.uid, ctx.skill.element, ctx.support);
+    UI.skillFx(t.uid, ctx.skill.element, ctx.support, ctx.sound);
   }
 
   async function runOp(st, actor, ctx, op) {
@@ -635,7 +631,7 @@ const Battle = (function () {
     if (op.op === 'damage') {
       const list = targetsOf(st, actor, ctx, op.to);
       if (op.to === 'snapshot') {
-        await hitWave(st, actor, skill.element, list.map(target => ({ target, k: op.k })));
+        await hitWave(st, actor, skill.element, list.map(target => ({ target, k: op.k })), skill);
         return;
       }
       for (let i = 0; i < list.length; i++) {
@@ -678,7 +674,6 @@ const Battle = (function () {
       const list = targetsOf(st, actor, ctx, op.to);
       if (!list.length) return;
       UI.cast(list[0].uid);
-      Sfx.cast();
       list.forEach((t) => {
         showSkillFx(st, ctx, t);
         const s = applyStatus(t, {
@@ -700,7 +695,6 @@ const Battle = (function () {
     if (op.op === 'dispel') {
       const list = targetsOf(st, actor, ctx, op.to);
       if (!list.length) return;
-      Sfx.cast();
       list.forEach((t) => {
         showSkillFx(st, ctx, t);
         const before = t.statuses.length;
@@ -821,6 +815,7 @@ const Battle = (function () {
       skill,
       target,
       support: !toFoe,
+      sound: { skill },
       shownFx: new Set(),
       groupAttack: toFoe && isSplash(skill.ops[0]),
       nextOp: 0,
@@ -841,7 +836,7 @@ const Battle = (function () {
       }
       if (target.alive) {
         if (ctx.groupAttack) {
-          await hitWave(st, actor, skill.element, collectHits(st, actor, ctx));
+          await hitWave(st, actor, skill.element, collectHits(st, actor, ctx), skill);
         } else {
           const res = calcDamage(actor, target, skill.element, 1.0);
           await damage(st, target, res.dmg, { crit: res.crit, mult: res.mult, source: actor });
@@ -1593,7 +1588,6 @@ const Battle = (function () {
     UI.rebuildChar(st, fresh);
     UI.log('　<span class="tag-turn">援军</span> ' + nameHtml(fresh) +
       ' 顶了上来（Lv.' + fresh.level + '）　·　已击杀 ' + kills, 'log-sys');
-    Sfx.cast();
     await sleep(220);
   }
 

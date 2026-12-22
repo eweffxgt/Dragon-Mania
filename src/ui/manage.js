@@ -92,7 +92,6 @@ const Manage = (function () {
         var idx = page * PER_PAGE + Number(b.getAttribute('data-idx'));
         var ch = GUIDE_LIST()[idx];
         if (!ch) return;
-        if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
         if (onOpen) onOpen(b.getAttribute('data-act'), b.textContent, ch);
       });
     }
@@ -117,14 +116,12 @@ const Manage = (function () {
     if (page <= 0) return;
     page--;
     render();
-    if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
   }
 
   function next() {
     if (page >= pageCount() - 1) return;
     page++;
     render();
-    if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
   }
 
   function bind() {
@@ -135,7 +132,6 @@ const Manage = (function () {
     if (n) n.addEventListener('click', next);
     if (b) {
       b.addEventListener('click', function () {
-        if (typeof Sfx !== 'undefined' && Sfx.click) Sfx.click();
         close();
         if (Manage.onClose) Manage.onClose();
       });

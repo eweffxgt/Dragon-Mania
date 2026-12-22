@@ -29,6 +29,7 @@ const UI = (function () {
   }
 
   function build(st) {
+    Sfx.setBattleMusic(true);
     cache();
     E.fx.textContent = '';
     R.panels = {};
@@ -142,7 +143,6 @@ const UI = (function () {
 
     el.addEventListener('click', () => {
       if (el.classList.contains('targetable')) Battle.chooseTarget(c.uid);
-      else Sfx.click();
     });
 
     return el;
@@ -264,7 +264,6 @@ const UI = (function () {
 
       if (enabled) {
         el.addEventListener('click', () => {
-          Sfx.select();
           Battle.chooseCard(i);
         });
       }
@@ -351,7 +350,7 @@ const UI = (function () {
     'water-support', 'earth-support', 'steel-support'
   ];
 
-  function skillFx(uid, element, support) {
+  function skillFx(uid, element, support, sound = {}) {
     const r = R.panels[uid];
     if (!r || !E || !E.fx) return;
     const row = fxRows.indexOf(element + (support ? '-support' : ''));
@@ -367,6 +366,12 @@ const UI = (function () {
     // 角色名位于头像框内底部，按整个框居中。
     fx.style.top = Math.round(box.y + (box.h - size) / 2) + 'px';
     fx.style.backgroundPositionY = -row * size + 'px';
+    // 同一波多个目标共用 sound，只由最先开始动画的目标发声。
+    fx.addEventListener('animationstart', () => {
+      if (sound.played) return;
+      sound.played = true;
+      Sfx.skill(fxRows[row], sound.skill);
+    }, { once: true });
     fx.addEventListener('animationend', () => fx.remove());
     E.fx.insertBefore(fx, E.fx.firstChild);
   }
@@ -416,6 +421,7 @@ const UI = (function () {
 
   /* ---------------- 结算 ---------------- */
   function gameOver(result, st) {
+    Sfx.setBattleMusic(false);
     if (!E) return;
     const win = result === 'win';
     const rows = st.chars

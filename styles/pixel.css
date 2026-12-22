@@ -2261,3 +2261,24 @@ canvas.sprite-full {
 }
 .rogue-reroll:hover { background: #6a0329; }
 .rogue-reroll:active { transform: translateY(1px); }
+
+/* 招式动画叠在目标头像上，沿用舞台飘字层。 */
+#fxLayer .skill-fx {
+  position: absolute;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* 500ms：第 1、2、3、4 帧分别显示 100、100、200、100ms。 */
+#fxLayer .skill-fx {
+  background-image: url("../assets/battle-fx/BattleAtlas.png");
+  background-repeat: no-repeat;
+  background-size: 400% 1800%;
+  animation: battleSkillFrames 500ms steps(1, end) both;
+}
+@keyframes battleSkillFrames {
+  0% { background-position-x: 0%; }
+  20% { background-position-x: 33.333333%; }
+  40% { background-position-x: 66.666667%; }
+  80%, 100% { background-position-x: 100%; }
+}

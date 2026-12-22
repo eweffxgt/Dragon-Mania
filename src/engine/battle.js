@@ -361,7 +361,7 @@ const Battle = (function () {
       st.stats.byUid[opts.source.uid] = (st.stats.byUid[opts.source.uid] || 0) + dmg + absorbed;
     }
 
-    UI.refresh(st);
+    if (!opts.wave) UI.refresh(st);
 
     if (dodged) UI.floatText(target.uid, '闪避', 'shield');
     if (guarded > 0) UI.floatText(target.uid, '减伤 -' + fmtNum(guarded), 'shield');
@@ -420,8 +420,13 @@ const Battle = (function () {
     if (!opts.dot && !opts.reflect && opts.source && opts.source.uid !== target.uid) {
       const rt = statusOf(target, 'retaliate');
       if (rt && target.alive && opts.source.alive && rt.value > 0) {
-        UI.log('　' + nameHtml(target) + ' 的【复仇反击】将伤害弹回给 ' + nameHtml(opts.source), 'log-status');
-        await damage(st, opts.source, rt.value, { reflect: true, source: target, mult: 1 });
+        const reflect = async () => {
+          if (!opts.source.alive || st.byUid[opts.source.uid] !== opts.source) return;
+          UI.log('　' + nameHtml(target) + ' 的【复仇反击】将伤害弹回给 ' + nameHtml(opts.source), 'log-status');
+          await damage(st, opts.source, rt.value, { reflect: true, source: target, mult: 1 });
+        };
+        if (opts.wave) opts.wave.after.push(reflect);
+        else await reflect();
       }
     }
 
@@ -444,9 +449,10 @@ const Battle = (function () {
         target.hp = target.maxHp;
         target.alive = true;
         if (typeof UI.rebuildChar === 'function') UI.rebuildChar(st, target);   /* 参数是 (st, char) */
-        UI.refresh(st);
+        if (!opts.wave) UI.refresh(st);
         UI.floatText(target.uid, '阴形态', 'heal');
         UI.log('　' + nameHtml(target) + ' 化为【阴形态】！此后己方伤害全部按克制结算', 'log-status');
+        if (opts.wave) { opts.wave.delay = Math.max(opts.wave.delay, 360); return dmg; }
         await sleep(360);
         checkEnd(st);
         return dmg;
@@ -458,9 +464,10 @@ const Battle = (function () {
         if (rb > 0) {
           target.reborn = true;
           target.hp = Math.max(1, Math.round(target.maxHp * rb / 100));
-          UI.refresh(st);
+          if (!opts.wave) UI.refresh(st);
           UI.floatText(target.uid, '重生', 'heal');
           UI.log('　' + nameHtml(target) + ' 的【重生】生效，以 ' + fmtNum(target.hp) + ' 点生命回到战场', 'log-heal');
+          if (opts.wave) { opts.wave.delay = Math.max(opts.wave.delay, 360); return dmg; }
           await sleep(360);
           checkEnd(st);
           return dmg;
@@ -474,52 +481,79 @@ const Battle = (function () {
       /* 清空状态后把 maxhp_up 的临时上限一并收回，避免死亡后上限虚高 */
       recalcMaxHp(target);
       target.hp = 0;             /* 重算会把 hp 抬到 0 以上，这里再压回去 */
-      UI.refresh(st);
+      if (!opts.wave) UI.refresh(st);
       UI.log(nameHtml(target) + ' 倒下了！', 'log-ko');
       Sfx.ko();
+      if (opts.wave) {
+        opts.wave.delay = 500;
+        opts.wave.after.push(() => settleKO(st, target, revenge));
+        return dmg;
+      }
       await sleep(420);
-      if (revenge && st.token === token) await triggerVengeance(st, target, revenge);
-
-      /* 魔符「汲取」：其他龙阵亡时给自己回血 */
-      if (typeof RuneFx !== 'undefined' && st.token === token && !st.over) {
-        const others = st.chars.filter(function (c) { return c.alive && c.uid !== target.uid; });
-        for (let i = 0; i < others.length; i++) {
-          const ab = RuneFx.val(others[i], 'absorb');
-          if (ab > 0) await heal(st, others[i], others[i].maxHp * ab / 100, '汲取');
-        }
-      }
-
-      /* 击杀掉落魔符（只有敌方阵亡时掉；五个同级自动合成一个高一级） */
-      if (target.side === 'enemy' && typeof RUNE !== 'undefined' && typeof PlayerState !== 'undefined') {
-        const drop = RUNE.rollDrop();
-        st.runeDrops = st.runeDrops || [];
-        st.runeDrops.push(drop);
-        PlayerState.addRune(drop.t, drop.r);
-        /* 存档统一在结算时落盘，避免每次击杀都写一次 */
-      }
-
-      /* 车轮战：敌人倒下立刻有人顶上来 */
-      if (target.side === 'enemy' && !st.over && st.token === token) {
-        await respawn(st, target);
-      }
+      await settleKO(st, target, revenge);
     }
 
-    checkEnd(st);
-    await sleep(opts.dot ? 320 : 260);
+    if (!opts.wave) {
+      checkEnd(st);
+      await sleep(opts.dot ? 320 : 260);
+    }
     return dmg;
   }
 
-  /* 复仇印记：携带者阵亡时，对全体敌人造成伤害 */
+  async function settleKO(st, target, revenge) {
+    if (st.token !== token) return;
+    if (revenge && st.token === token) await triggerVengeance(st, target, revenge);
+
+    /* 魔符「汲取」：其他龙阵亡时给自己回血 */
+    if (typeof RuneFx !== 'undefined' && st.token === token && !st.over) {
+      const others = st.chars.filter(function (c) { return c.alive && c.uid !== target.uid; });
+      for (let i = 0; i < others.length; i++) {
+        const ab = RuneFx.val(others[i], 'absorb');
+        if (ab > 0) await heal(st, others[i], others[i].maxHp * ab / 100, '汲取');
+      }
+    }
+
+    /* 击杀掉落魔符（只有敌方阵亡时掉；五个同级自动合成一个高一级） */
+    if (target.side === 'enemy' && typeof RUNE !== 'undefined' && typeof PlayerState !== 'undefined') {
+      const drop = RUNE.rollDrop();
+      st.runeDrops = st.runeDrops || [];
+      st.runeDrops.push(drop);
+      PlayerState.addRune(drop.t, drop.r);
+      /* 存档统一在结算时落盘，避免每次击杀都写一次 */
+    }
+
+    /* 车轮战：敌人倒下立刻有人顶上来 */
+    if (target.side === 'enemy' && !st.over && st.token === token) {
+      await respawn(st, target);
+    }
+  }
+
+  // 所有命中在同一轮事件中完成；反伤、击杀奖励、选卡和补位依次处理。
+  async function hitWave(st, actor, element, hits) {
+    if (!hits.length || st.over || st.token !== token) return;
+    const wave = { delay: 260, after: [] };
+    const pending = hits.map(({target, k}) => {
+      if (UI.skillFx) UI.skillFx(target.uid, element, false);
+      const res = calcDamage(actor, target, element, k);
+      return damage(st, target, res.dmg, { crit: res.crit, mult: res.mult, source: actor, wave });
+    });
+    await Promise.all(pending);
+    UI.refresh(st);
+    await sleep(wave.delay);
+    for (const followUp of wave.after) {
+      if (st.over || st.token !== token) return;
+      await followUp();
+    }
+    if (!st.over && st.token === token) checkEnd(st);
+  }
+
   async function triggerVengeance(st, dead, s) {
     const caster = st.byUid[s.casterUid] || dead;
     const foes = aliveOf(st, other(dead.side));
     if (!foes.length) return;
     UI.log('　【复仇印记】爆发！' + nameHtml(caster) + ' 的力量倾泻在敌方全体身上', 'log-status');
-    for (let i = 0; i < foes.length; i++) {
-      if (st.over || st.token !== token) return;
-      const res = calcDamage(caster, foes[i], s.element || 'steel', s.value || 0.8);
-      await damage(st, foes[i], res.dmg, { crit: res.crit, mult: res.mult, source: caster });
-    }
+    await hitWave(st, caster, s.element || 'steel',
+      foes.map(target => ({ target, k: s.value || 0.8 })));
   }
 
   async function heal(st, target, amount, label) {
@@ -585,6 +619,14 @@ const Battle = (function () {
     return op.k != null ? Math.round(op.k * actor.atk) : (op.value || 0);
   }
 
+  // 同一招的伤害与附加状态共用一次动画。按角色对象去重，补位会复用 uid。
+  function showSkillFx(st, ctx, t) {
+    if (ctx.groupAttack || !UI.skillFx || !t.alive || st.byUid[t.uid] !== t ||
+        t.side !== ctx.target.side || ctx.shownFx.has(t)) return;
+    ctx.shownFx.add(t);
+    UI.skillFx(t.uid, ctx.skill.element, ctx.support);
+  }
+
   async function runOp(st, actor, ctx, op) {
     if (st.over || st.token !== token) return;
     const skill = ctx.skill;
@@ -592,9 +634,14 @@ const Battle = (function () {
     /* ---- 伤害 ---- */
     if (op.op === 'damage') {
       const list = targetsOf(st, actor, ctx, op.to);
+      if (op.to === 'snapshot') {
+        await hitWave(st, actor, skill.element, list.map(target => ({ target, k: op.k })));
+        return;
+      }
       for (let i = 0; i < list.length; i++) {
         const t = list[i];
         if (!t.alive || st.over) continue;
+        showSkillFx(st, ctx, t);
         const res = calcDamage(actor, t, skill.element, op.k);
         const hpBefore = t.hp;
         await damage(st, t, res.dmg, { crit: res.crit, mult: res.mult, source: actor });
@@ -620,6 +667,7 @@ const Battle = (function () {
         if (op.capByTarget && ctx.target) {
           amount = Math.min(amount, Math.max(0, ctx.hpBefore != null ? ctx.hpBefore : ctx.target.hp));
         }
+        showSkillFx(st, ctx, list[i]);
         await heal(st, list[i], amount, op.capByTarget ? '汲取' : skill.name);
       }
       return;
@@ -632,6 +680,7 @@ const Battle = (function () {
       UI.cast(list[0].uid);
       Sfx.cast();
       list.forEach((t) => {
+        showSkillFx(st, ctx, t);
         const s = applyStatus(t, {
           id: op.id,
           turns: op.turns,
@@ -653,6 +702,7 @@ const Battle = (function () {
       if (!list.length) return;
       Sfx.cast();
       list.forEach((t) => {
+        showSkillFx(st, ctx, t);
         const before = t.statuses.length;
         t.statuses = t.statuses.filter((s) => {
           const d = STATUSES[s.id];
@@ -712,6 +762,29 @@ const Battle = (function () {
     }
   }
 
+  // 收集紧随普攻的群伤和随机跳电。击杀触发的追加波次仍由 runOp 判定。
+  function isSplash(op) {
+    return op && op.op === 'damage' && (op.to === 'otherEnemies' || op.to === 'randomOther');
+  }
+
+  function collectHits(st, actor, ctx) {
+    const hits = [{ target: ctx.target, k: 1 }];
+    ctx.hit = [];
+    for (const op of ctx.skill.ops) {
+      let extra = op;
+      if (op.op === 'chance' && op.ops.length === 1 && isSplash(op.ops[0])) {
+        extra = op.ops[0];
+        if (rnd() >= op.p) { ctx.nextOp++; continue; }
+      } else if (!isSplash(op)) break;
+      ctx.nextOp++;
+      for (const target of targetsOf(st, actor, ctx, extra.to)) {
+        hits.push({ target, k: extra.k });
+        ctx.hit.push(target.uid);
+      }
+    }
+    return hits;
+  }
+
   /* ================= 出招 =================
    * 统一规则：任何技能打在「对手」身上，都先结算一次 100% 攻击力的伤害，
    * 再结算技能自己的附加效果。辅助技能打敌方就只有这一下（等于普通攻击）。 */
@@ -728,6 +801,7 @@ const Battle = (function () {
 
     UI.lunge(actor.uid);
     await sleep(140);
+    if (st.over || st.token !== token) return;
 
     /* 对手龙的攻击有 20% 概率落空 */
     if (actor.side === 'enemy' && toFoe && rnd() < ENEMY_RULES.missChance) {
@@ -746,11 +820,16 @@ const Battle = (function () {
     const ctx = {
       skill,
       target,
+      support: !toFoe,
+      shownFx: new Set(),
+      groupAttack: toFoe && isSplash(skill.ops[0]),
+      nextOp: 0,
       before: target.statuses.map((s) => s.id),
       hpBefore: target.hp,
       targetDied: false,
       snapshotFoes: snapshotFoes,
     };
+    showSkillFx(st, ctx, target);
 
     /* ---- 第一步：对敌方先打一次 100% 攻击 ----
      * 少数技能（如闪电「燃烧殆尽」）在伤害前还有前置效果，写在 preOps 里。 */
@@ -761,8 +840,12 @@ const Battle = (function () {
         if (st.over || st.token !== token) return;
       }
       if (target.alive) {
-        const res = calcDamage(actor, target, skill.element, 1.0);
-        await damage(st, target, res.dmg, { crit: res.crit, mult: res.mult, source: actor });
+        if (ctx.groupAttack) {
+          await hitWave(st, actor, skill.element, collectHits(st, actor, ctx));
+        } else {
+          const res = calcDamage(actor, target, skill.element, 1.0);
+          await damage(st, target, res.dmg, { crit: res.crit, mult: res.mult, source: actor });
+        }
         if (!target.alive) ctx.targetDied = true;
         if (st.over || st.token !== token) return;
       }
@@ -787,7 +870,7 @@ const Battle = (function () {
     }
 
     /* ---- 第二步：技能自己的附加效果 ---- */
-    for (let i = 0; i < skill.ops.length; i++) {
+    for (let i = ctx.nextOp; i < skill.ops.length; i++) {
       await runOp(st, actor, ctx, skill.ops[i]);
       if (st.over || st.token !== token) return;
     }

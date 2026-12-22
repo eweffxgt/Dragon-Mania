@@ -30,6 +30,7 @@ const UI = (function () {
 
   function build(st) {
     cache();
+    E.fx.textContent = '';
     R.panels = {};
     R.panelPips = [];
     E.ally.innerHTML = '';
@@ -343,6 +344,33 @@ const UI = (function () {
     return { x: x, y: y, w: node.offsetWidth, h: node.offsetHeight };
   }
 
+  // BattleAtlas.png：每行一招，4 列，每格 64×64。
+  const fxRows = [
+    'fire', 'breeze', 'earth', 'water', 'steel', 'grass', 'electric', 'void', 'light', 'dark',
+    'holy', 'overlord', 'ancient', 'holy-support', 'overlord-support',
+    'water-support', 'earth-support', 'steel-support'
+  ];
+
+  function skillFx(uid, element, support) {
+    const r = R.panels[uid];
+    if (!r || !E || !E.fx) return;
+    const row = fxRows.indexOf(element + (support ? '-support' : ''));
+    const portrait = r.el.querySelector('.portrait');
+    if (row < 0 || !portrait || !portrait.offsetWidth) return;
+    const box = offsetInStage(portrait);
+    const size = 86;
+    const fx = document.createElement('div');
+    fx.className = 'skill-fx';
+    fx.dataset.uid = uid;
+    fx.style.width = fx.style.height = size + 'px';
+    fx.style.left = Math.round(box.x + (box.w - size) / 2) + 'px';
+    // 角色名位于头像框内底部，按整个框居中。
+    fx.style.top = Math.round(box.y + (box.h - size) / 2) + 'px';
+    fx.style.backgroundPositionY = -row * size + 'px';
+    fx.addEventListener('animationend', () => fx.remove());
+    E.fx.insertBefore(fx, E.fx.firstChild);
+  }
+
   function floatText(uid, text, cls) {
     const r = R.panels[uid];
     if (!r || !E || !E.fx) return;
@@ -443,7 +471,7 @@ const UI = (function () {
   return {
     build, refresh, rebuildChar, renderCards, setHint,
     showTargets, clearTargets,
-    log, floatText, shake, lunge, cast,
+    log, floatText, shake, lunge, cast, skillFx,
     gameOver, clearOverlay,
     refs: R,
   };

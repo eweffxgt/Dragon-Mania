@@ -280,15 +280,15 @@ const ELEMENT_CARD_IMAGES = {
   primal: 'assets/cards/primal.png',
   prism: 'assets/cards/prism.png',
   grass: 'assets/cards/grass.png',
-  fire: 'assets/cards/fire.png',
-  water: 'assets/cards/water.png',
-  electric: 'assets/cards/electric.png',
+  fire: 'assets/cards/fire.png?v=177',
+  water: 'assets/cards/water.png?v=177',
+  electric: 'assets/cards/electric.png?v=177',
   dark: 'assets/cards/dark.png',
   light: 'assets/cards/light.png',
   void: 'assets/cards/void.png',
   breeze: 'assets/cards/breeze.png',
-  steel: 'assets/cards/steel.png',
-  earth: 'assets/cards/earth.png',
+  steel: 'assets/cards/steel.png?v=177',
+  earth: 'assets/cards/earth.png?v=177',
 };
 
 Object.keys(ELEMENT_ICON_IMAGES).forEach((el) => {

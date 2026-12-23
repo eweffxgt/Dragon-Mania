@@ -20,6 +20,24 @@ function pctText(v) {
 
 /* 非精通技能：每个元素一组数值，v[i] 对应 1..5 级 */
 const SKILL_NOVICE = {
+  legend: {
+    name: '死亡印记', side: 'enemy', v: [0.20, 0.25, 0.30, 0.35, 0.40],
+    ops: n => [{ op: 'status', id: 'deathMark', k: n, turns: 2, to: 'target' }],
+    desc: n => '标记目标 2 回合，每次直接受击时额外承受施法者 ' + pctText(n) + ' 攻击的伤害。',
+  },
+  primal: {
+    name: '嗜血狂怒', side: 'ally', v: [0.60, 0.70, 0.80, 0.90, 1.05],
+    ops: n => [{ op: 'status', id: 'bloodlust', k: n, ik: 0.10, turns: 2, to: 'target' }],
+    desc: n => '友军额外造成施法者 ' + pctText(n) + ' 攻击的伤害，直接受击时额外承受 10% 攻击的伤害，持续 2 回合。',
+  },
+  prism: {
+    name: '破碎晶片', side: 'enemy', v: [[0.10,0.15], [0.15,0.20], [0.17,0.25], [0.20,0.30], [0.22,0.35]],
+    ops: n => [
+      { op: 'damage', k: n[1], to: 'otherEnemies' },
+      { op: 'status', id: 'fragment', k: n[0], turns: 2, to: 'target' },
+    ],
+    desc: n => '主目标每回合受到 ' + pctText(n[0]) + ' 攻击的持续伤害，持续 2 回合，最多 2 层。对其他敌人造成 ' + pctText(n[1]) + ' 攻击伤害。',
+  },
   fire: {
     name: '烈焰冲击', side: 'enemy',
     v: [0.35, 0.45, 0.55, 0.65, 0.75],

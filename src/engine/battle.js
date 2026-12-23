@@ -91,6 +91,8 @@ const Battle = (function () {
   }
 
   /* ================= 状态 ================= */
+  // Keep the original caster even if a new opponent takes the same slot.
+  const origin = new WeakMap();
   function applyStatus(char, def) {
     if (!char.alive) return null;
 
@@ -122,10 +124,18 @@ const Battle = (function () {
       return null;
     }
     let s = statusOf(char, def.id);
+    if (def.id === 'fragment') {
+      const layers = char.statuses.filter(x => x.id === 'fragment');
+      if (layers.length >= 2) {
+        const oldest = layers[0].turns <= layers[1].turns ? layers[0] : layers[1];
+        char.statuses.splice(char.statuses.indexOf(oldest), 1);
+      }
+      s = null;
+    }
     const isNew = !s;
     if (s) {
       /* 控制类（封印 / 麻痹）不刷新持续时间，避免被无限控住 */
-      if (def.id === 'seal' || def.id === 'paralyze') return null;
+      if (def.id === 'seal' || def.id === 'paralyze' || def.id === 'stun') return null;
       s.turns = Math.max(s.turns, def.turns);
       /* 谁最后施加的，倒计时就跟谁走 */
       if (def.casterUid) s.casterUid = def.casterUid;
@@ -147,6 +157,13 @@ const Battle = (function () {
       };
       char.statuses.push(s);
     }
+    if (['deathMark', 'bloodlust', 'fragment'].includes(def.id)) {
+      s.value = def.value;
+      s.indirect = def.indirect || 0;
+      s.stunChance = def.stunChance || 0;
+      s.amplify = !!def.amplify;
+      origin.set(s, S.byUid[def.casterUid]);
+    }
     /* 生命上限只在【首次获得】时加上去；刷新只延长时间，不再叠倍 */
     if (def.id === 'maxhp_up' && isNew) {
       const add = Math.round(char.maxHp * ((def.value || 0) / 100));
@@ -164,7 +181,7 @@ const Battle = (function () {
         if (mv > 0 && caster2 && caster2.alive && rnd() * 100 < mv) {
           UI.log('　' + nameHtml(char) + ' 的【魔镜】把' + meta2.name + '反射给了 ' + nameHtml(caster2), 'log-status');
           applyStatus(caster2, {
-            id: def.id, turns: def.turns, value: def.value,
+            id: def.id, turns: def.turns, value: def.value, indirect: def.indirect, amplify: def.amplify,
             casterUid: char.uid, element: def.element, noMirror: true,
           });
         }
@@ -197,7 +214,7 @@ const Battle = (function () {
   function tickStatuses(char, filter) {
     const removed = [];
     char.statuses.forEach((s) => {
-      if (filter && !filter(s)) return;
+      if (s.id === 'stun' || (filter && !filter(s))) return;
       s.turns -= 1;
       if (s.turns <= 0) removed.push(s);
     });
@@ -308,6 +325,13 @@ const Battle = (function () {
     }
   }
     opts = opts || {};
+    const direct = !opts.dot && !opts.reflect && opts.source && opts.source !== target;
+    const mark = direct && statusOf(target, 'deathMark');
+    const exposed = direct && statusOf(target, 'bloodlust');
+    if (direct) {
+      const rage = statusOf(opts.source, 'bloodlust');
+      amount += (rage ? rage.value : 0) + (mark ? mark.value : 0) + (exposed ? exposed.indirect : 0);
+    }
     let dmg = Math.max(1, Math.round(amount));
     let absorbed = 0;
     let guarded = 0;
@@ -415,6 +439,21 @@ const Battle = (function () {
 
     /* 复仇反击：被直接命中时把伤害反弹给攻击者（DoT / 反弹本身不再触发） */
     if (!opts.dot && !opts.reflect && opts.source && opts.source.uid !== target.uid) {
+      if (exposed && exposed.stunChance && opts.source.alive && rnd() < exposed.stunChance) {
+        const stun = applyStatus(opts.source, { id: 'stun', turns: 1, casterUid: target.uid, element: 'primal' });
+        if (stun) logStatusApplied(opts.source, stun);
+      }
+      const challenge = statusOf(opts.source, 'deathMark');
+      if (challenge && challenge.indirect && origin.get(challenge) === target && opts.source.alive) {
+        const attacker = opts.source;
+        const counter = async () => {
+          if (!attacker.alive || st.byUid[attacker.uid] !== attacker || st.over) return;
+          UI.log('　' + nameHtml(target) + ' 触发【英勇对决】反击！', 'log-status');
+          await damage(st, attacker, challenge.indirect, { reflect: true, source: target, mult: 1 });
+        };
+        if (opts.wave) opts.wave.after.push(counter);
+        else await counter();
+      }
       const rt = statusOf(target, 'retaliate');
       if (rt && target.alive && opts.source.alive && rt.value > 0) {
         const reflect = async () => {
@@ -525,10 +564,22 @@ const Battle = (function () {
   }
 
   // 所有命中在同一轮事件中完成；反伤、击杀奖励、选卡和补位依次处理。
-  async function hitWave(st, actor, element, hits, skill) {
+  function skillLead(element, support) {
+    if (TS <= 0 || !UI.primeSkillFx || !Sfx.skillLeadMs) return 0;
+    const ms = Sfx.skillLeadMs(element + (support ? '-support' : ''));
+    return Math.min(ms > 140 ? 190 : 140, ms / TS);
+  }
+
+  async function hitWave(st, actor, element, hits, skill, sound = { skill }) {
     if (!hits.length || st.over || st.token !== token) return;
+    // Follow-up waves have no lunge of their own.
+    const lead = sound.played ? 0 : skillLead(element, false);
+    if (lead) {
+      UI.primeSkillFx(hits[0].target.uid, element, false, sound);
+      if (sound.played) await sleep(lead);
+      if (st.over || st.token !== token) return;
+    }
     const wave = { delay: 260, after: [] };
-    const sound = { skill };
     const pending = hits.map(({target, k}) => {
       if (UI.skillFx) UI.skillFx(target.uid, element, false, sound);
       const res = calcDamage(actor, target, element, k);
@@ -581,7 +632,7 @@ const Battle = (function () {
   /* 状态值显示：护盾/中毒这类是点数，其它是百分比 */
   function fmtVal(id, v) {
     if (id === 'shield' || id === 'poison' || id === 'regen' || id === 'burn') return fmtNum(v);
-    if (id === 'guard' || id === 'retaliate') return fmtNum(v);
+    if (['guard','retaliate','fragment','deathMark','bloodlust'].includes(id)) return fmtNum(v);
     if (id === 'vengeance') return Math.round(v * 100) + '%';
     return v + '%';
   }
@@ -681,6 +732,7 @@ const Battle = (function () {
           turns: op.turns,
           value: opValue(actor, op),
           indirect: op.ik != null ? Math.round(op.ik * actor.atk) : 0,
+          stunChance: op.stunChance, amplify: op.amplify,
           casterUid: actor.uid,
           element: skill.element,
         });
@@ -726,7 +778,7 @@ const Battle = (function () {
       buffs.forEach((s) => {
         const turns = Math.min(s.turns, op.maxTurns || 2);
         const copy = { id: s.id, turns: turns, value: s.value, casterUid: actor.uid, element: s.element };
-        if (s.id === 'maxhp_up') copy.value = s.value;
+        if (s.id === 'bloodlust') Object.assign(copy, { indirect: s.indirect, stunChance: s.stunChance });
         applyStatus(actor, copy);
         UI.log('　' + nameHtml(actor) + ' 夺取了 ' + nameHtml(t) + ' 的【' + STATUSES[s.id].name + '】（' + turns + ' 回合）', 'log-status');
       });
@@ -794,11 +846,22 @@ const Battle = (function () {
     );
 
     UI.lunge(actor.uid);
-    await sleep(140);
+    // Use the lunge first. Only extend it when the sound needs more than 140 ms.
+    const lead = skillLead(skill.element, !toFoe);
+    const started = lead ? performance.now() : 0;
+    if (lead < 140) await sleep(140 - lead);
     if (st.over || st.token !== token) return;
 
     /* 对手龙的攻击有 20% 概率落空 */
-    if (actor.side === 'enemy' && toFoe && rnd() < ENEMY_RULES.missChance) {
+    const missed = actor.side === 'enemy' && toFoe && rnd() < ENEMY_RULES.missChance;
+    const sound = { skill };
+    if (lead) {
+      if (!missed) UI.primeSkillFx(target.uid, skill.element, !toFoe, sound);
+      const deadline = started + Math.max(140, sound.played ? lead : 0) * TS;
+      await sleep(Math.max(0, deadline - performance.now()) / TS);
+      if (st.over || st.token !== token) return;
+    }
+    if (missed) {
       UI.floatText(target.uid, 'MISS', 'status');
       UI.log('　' + nameHtml(actor) + ' 的攻击落空了，没有命中 ' + nameHtml(target) + '！', 'log-status');
       await sleep(420);
@@ -815,7 +878,7 @@ const Battle = (function () {
       skill,
       target,
       support: !toFoe,
-      sound: { skill },
+      sound,
       shownFx: new Set(),
       groupAttack: toFoe && isSplash(skill.ops[0]),
       nextOp: 0,
@@ -836,7 +899,7 @@ const Battle = (function () {
       }
       if (target.alive) {
         if (ctx.groupAttack) {
-          await hitWave(st, actor, skill.element, collectHits(st, actor, ctx), skill);
+          await hitWave(st, actor, skill.element, collectHits(st, actor, ctx), skill, sound);
         } else {
           const res = calcDamage(actor, target, skill.element, 1.0);
           await damage(st, target, res.dmg, { crit: res.crit, mult: res.mult, source: actor });
@@ -923,6 +986,15 @@ const Battle = (function () {
     /* 施法者回合开始：把自己施加的状态推进一回合（buff 倒计时） */
     tickCasterStatuses(st, actor);
 
+    if (statusOf(actor, 'stun')) {
+      removeStatus(actor, 'stun');
+      UI.floatText(actor.uid, '眩晕!', 'status');
+      UI.log('　' + nameHtml(actor) + ' 因眩晕跳过行动', 'log-status');
+      await sleep(620);
+      await endOfTurn(st, actor);
+      return;
+    }
+
     /* 封印 */
     if (statusOf(actor, 'seal')) {
       UI.floatText(actor.uid, '封印!', 'status');
@@ -980,14 +1052,21 @@ const Battle = (function () {
     const chars = st.chars.slice();
 
     /* 1) 持续伤害（中毒 / 灼烧） */
-    const dots = ['poison', 'burn'];
+    const dots = ['poison', 'burn', 'fragment'];
     for (let i = 0; i < chars.length; i++) {
       const c = chars[i];
       if (!c.alive || st.over || st.token !== token) continue;
-      for (let k = 0; k < dots.length; k++) {
-        const s = statusOf(c, dots[k]);
-        if (!s) continue;
-        await damage(st, c, s.value, { dot: dots[k] });
+      const countBuffs = unit => unit && unit.alive
+        ? unit.statuses.filter(x => STATUSES[x.id] && STATUSES[x.id].kind === 'buff').length : 0;
+      let factor = 1;
+      for (const layer of c.statuses) {
+        if (layer.id !== 'fragment' || !layer.amplify) continue;
+        const buffs = countBuffs(c) + countBuffs(origin.get(layer));
+        factor = Math.max(factor, 1.35 + 0.20 * Math.min(3, buffs));
+      }
+      for (const s of dots.flatMap(id => c.statuses.filter(x => x.id === id))) {
+        if (!c.statuses.includes(s)) continue;
+        await damage(st, c, s.value * factor, { dot: s.id });
         if (st.over || st.token !== token) return;
         if (!c.alive) break;
       }
@@ -1035,6 +1114,9 @@ const Battle = (function () {
       case 'shield': return (op.k || 0) * cnt * 0.6;
       case 'guard': return (op.k || 0) * cnt * 1.1;
       case 'retaliate': return (op.k || 0) * turns * cnt * 0.8;
+      case 'bloodlust': return (op.k - 0.1) * turns;
+      case 'deathMark': return op.k * turns + (op.ik || 0) * 0.5;
+      case 'fragment':
       case 'poison': return (op.k || 0) * turns * 0.55 * cnt;
       case 'seal': return 0.85;
       case 'paralyze': return 0.5;

@@ -24,6 +24,24 @@
  *       | 'caster' | 'randomOther'
  * ========================================================= */
 const SKILL_DEFS = {
+  legend: {
+    name: '英勇对决', side: 'enemy',
+    desc: '标记目标 2 回合，每次直接受击时额外承受施法者 45% 攻击的伤害。目标攻击施法者时，施法者以 80% 攻击反击。',
+    ops: [{ op: 'status', id: 'deathMark', k: 0.45, ik: 0.80, turns: 2, to: 'target' }],
+  },
+  primal: {
+    name: '麻痹撕咬', side: 'ally',
+    desc: '友军额外造成施法者 120% 攻击的伤害，直接受击时额外承受 10% 攻击的伤害，并有 15% 概率使攻击者眩晕 1 回合。持续 2 回合。',
+    ops: [{ op: 'status', id: 'bloodlust', k: 1.20, ik: 0.10, stunChance: 0.15, turns: 2, to: 'target' }],
+  },
+  prism: {
+    name: '腐蚀碎片', side: 'enemy',
+    desc: '主目标每回合受到 25% 攻击的持续伤害，持续 2 回合，最多 2 层。其余敌人受到 35% 攻击的伤害。主目标所有持续伤害提升 35%，双方每个增益再加 20%，最多计 3 个。',
+    ops: [
+      { op: 'damage', k: 0.35, to: 'otherEnemies' },
+      { op: 'status', id: 'fragment', k: 0.25, amplify: true, turns: 2, to: 'target' },
+    ],
+  },
 
   /* 火：灼烧之炭 —— 150% 分摊伤害 + 击杀连锁 */
   fire: {

@@ -5,6 +5,22 @@
  * val(v): 鼠标悬停时的说明文字
  * ========================================================= */
 const STATUSES = {
+  deathMark: {
+    name: '死亡印记', short: '印', kind: 'debuff', color: '#ce87ff',
+    val: (v,s) => '直接受击额外受到 ' + fmtNum(v) + ' 伤害' + (s.indirect ? '，攻击施法者时被反击 ' + fmtNum(s.indirect) : ''),
+  },
+  bloodlust: {
+    name: '嗜血', short: '嗜血', kind: 'buff', color: '#61e7d5',
+    val: (v,s) => '攻击额外造成 ' + fmtNum(v) + ' 伤害，直接受击额外受到 ' + fmtNum(s.indirect) + ' 伤害' + (s.stunChance ? '，15% 概率眩晕攻击者' : ''),
+  },
+  stun: {
+    name: '眩晕', short: '晕', kind: 'debuff', color: '#f5e775',
+    val: () => '跳过下一次行动',
+  },
+  fragment: {
+    name: '腐蚀碎片', short: '蚀', kind: 'debuff', color: '#92abff',
+    val: (v,s) => '每回合受到 ' + fmtNum(v) + ' 伤害' + (s.amplify ? '，强化目标所有持续伤害' : ''),
+  },
   /* ---------------- 增益 ---------------- */
   atk_up: {
     name: '伤害提升', short: '伤↑', kind: 'buff', color: '#ffb057',

@@ -46,7 +46,7 @@ const ENEMY_TEAM = [
   },
   {
     name: '城市守护龙', title: '暗影壁垒', level: 10,
-    elements: ['overlord', 'dark', 'earth'],
+    elements: ['overlord', 'legend', 'earth'],
     hp: 20566463673, atk: 6211348089, crit: 10,
     avatarUrl: 'assets/avatars/city.png',
   },

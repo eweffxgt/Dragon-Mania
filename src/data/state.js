@@ -359,6 +359,10 @@ const PlayerState = (function () {
     if (data.chars && typeof data.chars === 'object') {
       Object.keys(data.chars).forEach(function (k) {
         entries[k] = normalizeChar(data.chars[k]);
+        if (k === '城市守护龙') {
+          const levels = entries[k].skills;
+          if (levels.dark && !levels.legend) levels.legend = levels.dark;
+        }
         changed = true;
       });
     }

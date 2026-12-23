@@ -115,7 +115,6 @@
       if (e.key === '1' || e.key === '2' || e.key === '3') {
         e.preventDefault();
         if (e.repeat) return;
-        Sfx.select();
         Battle.chooseCard(Number(e.key) - 1);
         return;
       }

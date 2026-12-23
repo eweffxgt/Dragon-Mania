@@ -347,13 +347,26 @@ const UI = (function () {
   const fxRows = [
     'fire', 'breeze', 'earth', 'water', 'steel', 'grass', 'electric', 'void', 'light', 'dark',
     'holy', 'overlord', 'ancient', 'holy-support', 'overlord-support',
-    'water-support', 'earth-support', 'steel-support'
+    'water-support', 'earth-support', 'steel-support', 'legend', 'primal', 'prism'
   ];
+
+  function fxKey(element, support) {
+    return element + (support && element !== 'primal' ? '-support' : '');
+  }
+
+  function primeSkillFx(uid, element, support, sound) {
+    const r = R.panels[uid];
+    const portrait = r && r.el.querySelector('.portrait');
+    const key = fxKey(element, support);
+    if (E && E.fx && portrait && portrait.offsetWidth && fxRows.includes(key) && !sound.played) {
+      sound.played = !!Sfx.skill(key, sound.skill);
+    }
+  }
 
   function skillFx(uid, element, support, sound = {}) {
     const r = R.panels[uid];
     if (!r || !E || !E.fx) return;
-    const row = fxRows.indexOf(element + (support ? '-support' : ''));
+    const row = fxRows.indexOf(fxKey(element, support));
     const portrait = r.el.querySelector('.portrait');
     if (row < 0 || !portrait || !portrait.offsetWidth) return;
     const box = offsetInStage(portrait);
@@ -366,14 +379,13 @@ const UI = (function () {
     // 角色名位于头像框内底部，按整个框居中。
     fx.style.top = Math.round(box.y + (box.h - size) / 2) + 'px';
     fx.style.backgroundPositionY = -row * size + 'px';
-    // 同一波多个目标共用 sound，只由最先开始动画的目标发声。
-    fx.addEventListener('animationstart', () => {
-      if (sound.played) return;
-      sound.played = true;
-      Sfx.skill(fxRows[row], sound.skill);
-    }, { once: true });
     fx.addEventListener('animationend', () => fx.remove());
     E.fx.insertBefore(fx, E.fx.firstChild);
+    // 不等待 WebView 分发 animationstart，同一波群攻共用一个播放标记。
+    if (!sound.played) {
+      sound.played = true;
+      Sfx.skill(fxRows[row], sound.skill);
+    }
   }
 
   function floatText(uid, text, cls) {
@@ -477,7 +489,7 @@ const UI = (function () {
   return {
     build, refresh, rebuildChar, renderCards, setHint,
     showTargets, clearTargets,
-    log, floatText, shake, lunge, cast, skillFx,
+    log, floatText, shake, lunge, cast, skillFx, primeSkillFx,
     gameOver, clearOverlay,
     refs: R,
   };

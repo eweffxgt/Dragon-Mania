@@ -10,7 +10,7 @@
 const GUIDE_PER_PAGE = 16;
 
 /* 图鉴/管理/选人的展示顺序：按主元素优先级 */
-const ELEMENT_RANK = ['ancient', 'overlord', 'holy', 'fire', 'breeze', 'earth',
+const ELEMENT_RANK = ['ancient', 'overlord', 'holy', 'legend', 'primal', 'prism', 'fire', 'breeze', 'earth',
                       'water', 'grass', 'steel', 'light', 'dark', 'void'];
 
 function rankOfEl(el) {
@@ -87,7 +87,7 @@ const GUIDE_DEX = [
   { name: '奥亚龙',       elements: ['ancient', 'holy', 'fire'],       avatar: 'assets/avatars/aoya.png',            full: 'assets/full/aoya.png',            level: 10 },
   { name: '巴哈吉尔龙',   elements: ['ancient', 'holy', 'water'],      avatar: 'assets/avatars/bahajier.png',        full: 'assets/full/bahajier.png',        level: 10 },
   { name: '博卡拉龙',     elements: ['ancient', 'earth', 'fire'],      avatar: 'assets/avatars/bokara.png',          full: 'assets/full/bokara.png',          level: 10 },
-  { name: '城市守护龙',   elements: ['overlord', 'dark', 'earth'],     avatar: 'assets/avatars/city.png',            full: 'assets/full/city.png',            level: 10 },
+  { name: '城市守护龙',   elements: ['overlord', 'legend', 'earth'],     avatar: 'assets/avatars/city.png',            full: 'assets/full/city.png',            level: 10 },
   { name: '恩罗加龙',     elements: ['ancient', 'holy', 'earth'],      avatar: 'assets/avatars/enluojia.png',        full: 'assets/full/enluojia.png',        level: 10 },
   { name: '弗朗格罗斯龙', elements: ['overlord', 'void', 'fire'],      avatar: 'assets/avatars/fulanggeluosi.png',   full: 'assets/full/fulanggeluosi.png',   level: 10 },
   { name: '弗洛斯克龙',   elements: ['ancient', 'holy', 'grass'],      avatar: 'assets/avatars/fuluosike.png',       full: 'assets/full/fuluosike.png',       level: 10 },

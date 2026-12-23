@@ -2271,9 +2271,9 @@ canvas.sprite-full {
 
 /* 600ms：第 1、2、3、4 帧分别显示 100、100、300、100ms。 */
 #fxLayer .skill-fx {
-  background-image: url("../assets/battle-fx/BattleAtlas.png");
+  background-image: url("../assets/battle-fx/BattleAtlas.png?v=176");
   background-repeat: no-repeat;
-  background-size: 400% 1800%;
+  background-size: 400% 2100%;
   animation: battleSkillFrames 600ms steps(1, end) both;
 }
 @keyframes battleSkillFrames {

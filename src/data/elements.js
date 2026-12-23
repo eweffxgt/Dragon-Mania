@@ -1,10 +1,7 @@
 /* =========================================================
  * 元素表
  *
- * 当前上场 13 个元素：
- *   神圣 / 古代 / 霸主 / 草(植物) / 火(火焰) / 水(流水) / 电(闪电)
- *   暗(黑暗) / 光(光明) / 虚空 / 微风 / 钢铁 / 大地
- *
+ * 当前上场 16 个元素，包含传奇、原初与棱晶。
  * 克制关系见文件下方的 ELEMENT_STRONG / ELEMENT_WEAK（来自「元素克制表.txt」）：
  *   技能元素 打 目标主元素：
  *     目标是该技能的「有力元素」 → ×1.5
@@ -12,6 +9,21 @@
  *     其它                      → ×1
  * ========================================================= */
 const ELEMENTS = {
+  legend: {
+    id: 'legend', name: '传奇', color: '#cc78ff', light: '#f5dbff', dark: '#70259e',
+    desc: '标记敌人，迎击来袭者',
+    icon: ['.########.','..#....#..','..##..##..','...####...','....##....','...####...','..##..##..','..#....#..','...#..#...','....##....'],
+  },
+  primal: {
+    id: 'primal', name: '原初', color: '#70e8d8', light: '#d2fff7', dark: '#187866',
+    desc: '提升友军伤害，受击时有机会眩晕敌人',
+    icon: ['...####...','..######..','.##....##.','.#......#.','##.#..#.##','##.#..#.##','.#..##..#.','..#....#..','...####...','..........'],
+  },
+  prism: {
+    id: 'prism', name: '棱晶', color: '#9caaff', light: '#e4ecff', dark: '#5049aa',
+    desc: '碎片波及敌群，强化持续伤害',
+    icon: ['...####...','..#....#..','.#..##..#.','#..#..#..#','#.#....#.#','#.#....#.#','#..#..#..#','.#..##..#.','..#....#..','...####...'],
+  },
   holy: {
     id: 'holy', name: '神圣',
     color: '#ffe066', light: '#fffbe0', dark: '#7a5f10',
@@ -242,6 +254,9 @@ const ELEMENT_ICON_IMAGES = {
   holy: 'assets/icons/holy.png',
   ancient: 'assets/icons/ancient.png',
   overlord: 'assets/icons/overlord.png',
+  legend: 'assets/icons/legend.png',
+  primal: 'assets/icons/primal.png',
+  prism: 'assets/icons/prism.png',
   grass: 'assets/icons/grass.png',
   fire: 'assets/icons/fire.png',
   water: 'assets/icons/water.png',
@@ -261,6 +276,9 @@ const ELEMENT_CARD_IMAGES = {
   holy: 'assets/cards/holy.png',
   ancient: 'assets/cards/ancient.png',
   overlord: 'assets/cards/overlord.png',
+  legend: 'assets/cards/legend.png',
+  primal: 'assets/cards/primal.png',
+  prism: 'assets/cards/prism.png',
   grass: 'assets/cards/grass.png',
   fire: 'assets/cards/fire.png',
   water: 'assets/cards/water.png',
@@ -282,45 +300,35 @@ Object.keys(ELEMENT_CARD_IMAGES).forEach((el) => {
 
 /* 元素固定顺序（用于图鉴 / 调试） */
 const ELEMENT_ORDER = [
-  'holy', 'ancient', 'overlord', 'grass', 'fire', 'water',
+  'holy', 'ancient', 'overlord', 'legend', 'primal', 'prism', 'grass', 'fire', 'water',
   'electric', 'dark', 'light', 'void', 'breeze', 'steel', 'earth',
 ];
 
 /* =========================================================
  * 元素克制（严格按「元素克制表.txt」）
  *
- * 火焰：有力：微风            无力：火，闪电，古代
- * 微风：有力：大地            无力：微风，虚空
- * 大地：有力：流水            无力：大地，钢铁
- * 流水：有力：火焰            无力：流水，植物
- * 植物：有力：虚空            无力：植物，光明
- * 钢铁：有力：植物            无力：钢铁，黑暗，古代
- * 闪电：有力：钢铁            无力：闪电，黑暗
- * 虚空：有力：闪电            无力：虚空，微风
- * 光明：有力：微风，大地，闪电  无力：光明
- * 黑暗：有力：火焰，流水，植物  无力：黑暗
- * 古代：有力：微风，植物，光明，黑暗  无力：霸主
- * 神圣：有力：火焰，大地，光明，黑暗  无力：霸主
- * 霸主：有力：—              无力：—
  * ========================================================= */
 const ELEMENT_STRONG = {
-  fire: ['breeze'],
-  breeze: ['earth'],
-  earth: ['water'],
-  water: ['fire'],
-  grass: ['void'],
-  steel: ['grass'],
-  electric: ['steel'],
-  void: ['electric'],
-  light: ['breeze', 'earth', 'electric'],
-  dark: ['fire', 'water', 'grass'],
-  ancient: ['breeze', 'grass', 'light', 'dark'],
-  holy: ['fire', 'earth', 'light', 'dark'],
-  overlord: [],
+  fire: ['breeze', 'primal'],
+  breeze: ['earth', 'primal'],
+  earth: ['water', 'prism', 'primal'],
+  water: ['fire', 'primal'],
+  grass: ['void', 'primal'],
+  steel: ['grass', 'prism', 'primal'],
+  electric: ['steel', 'prism', 'primal'],
+  void: ['electric', 'primal'],
+  light: ['breeze', 'earth', 'electric', 'primal'],
+  dark: ['fire', 'water', 'grass', 'primal'],
+  ancient: ['breeze', 'grass', 'light', 'dark', 'primal'],
+  holy: ['fire', 'earth', 'light', 'dark', 'primal'],
+  overlord: ['primal'],
+  legend: ['light', 'dark', 'primal', 'overlord'],
+  primal: ['fire', 'breeze', 'earth', 'water', 'grass', 'steel', 'electric', 'void', 'dark', 'light', 'prism', 'legend', 'holy', 'ancient', 'overlord'],
+  prism: ['fire', 'primal', 'holy', 'ancient'],
 };
 
 const ELEMENT_WEAK = {
-  fire: ['fire', 'electric', 'ancient'],
+  fire: ['fire', 'electric', 'ancient', 'prism'],
   breeze: ['breeze', 'void'],
   earth: ['earth', 'steel'],
   water: ['water', 'grass'],
@@ -328,11 +336,14 @@ const ELEMENT_WEAK = {
   steel: ['steel', 'dark', 'ancient'],
   electric: ['electric', 'dark'],
   void: ['void', 'breeze'],
-  light: ['light'],
-  dark: ['dark'],
-  ancient: ['overlord'],
-  holy: ['overlord'],
+  light: ['light', 'prism'],
+  dark: ['dark', 'prism'],
+  ancient: ['overlord', 'prism'],
+  holy: ['overlord', 'prism'],
   overlord: [],
+  legend: ['prism'],
+  primal: ['primal'],
+  prism: ['grass', 'light', 'dark', 'prism'],
 };
 
 function inList(list, v) {

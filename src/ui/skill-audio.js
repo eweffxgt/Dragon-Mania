@@ -77,6 +77,26 @@ const SkillAudio = (() => {
     cache.set(key, buf);
     return buf;
   }
+  // Estimate the quiet lead-in in 10 ms windows, without changing the samples.
+  function onsetMs(ctx, key) {
+    if (!Object.prototype.hasOwnProperty.call(data, key)) return 0;
+    const samples = getBuffer(ctx, key).getChannelData(0);
+    for (let ms = 0; ms < 70; ms += 10) {
+      let energy = 0;
+      for (let i = ms * 24; i < ms * 24 + 240; i++) energy += samples[i] ** 2;
+      if (energy >= 240 * 0.018 ** 2) return ms;
+    }
+    return 70;
+  }
+  function prepare(ctx) {
+    const keys = Object.keys(data);
+    function next() {
+      if (!keys.length || ctx.state === 'closed') return;
+      getBuffer(ctx, keys.shift());
+      if (keys.length) setTimeout(next, 12);
+    }
+    next();
+  }
   function play(ctx, key, card) {
     if (!Object.prototype.hasOwnProperty.call(data, key)) return;
     const basic = card && (card.level === 0 || (card.side === 'ally' && !key.endsWith('-support')));
@@ -87,11 +107,12 @@ const SkillAudio = (() => {
     voice.connect(amp).connect(ctx.destination);
     live.add(voice);
     voice.onended = () => { live.delete(voice); voice.disconnect(); amp.disconnect(); };
-    voice.start();
+    voice.start(ctx.currentTime);
+    return true;
   }
   function stop() {
     for (const voice of live) { voice.stop(); voice.disconnect(); }
     live.clear();
   }
-  return { play, stop };
+  return { play, stop, prepare, onsetMs };
 })();

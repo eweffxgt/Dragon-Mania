@@ -90,13 +90,13 @@ const Sfx = (function () {
     source.start(started, offset);
   }
 
-  function ensure() {
+  function ensure(resume = true) {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       try { ctx = new AC({ latencyHint: 'interactive' }); } catch { return null; }
     }
-    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    if (resume && ctx.state !== 'running') ctx.resume().catch(() => {});
     return ctx;
   }
 
@@ -116,9 +116,6 @@ const Sfx = (function () {
     o.stop(c.currentTime + dur + 0.02);
   }
 
-  function select() { beep(880, 0.065, 'square', 0.096, 1175); }
-  function click() { beep(720, 0.045, 'square', 0.084, 540); }
-
   function bind() {
     const btn = document.getElementById('btnSound');
     function refresh() {
@@ -130,51 +127,61 @@ const Sfx = (function () {
     btn.addEventListener('click', () => {
       on = !on;
       if (!on) SkillAudio.stop();
-      if (on) { ensure(); click(); }
+      if (on) ensure();
       save('dragon.sfx', on);
       refresh();
     });
 
+    ensure(false);
+    let prepared = false;
     function activate() {
       activated = true;
-      if (on) ensure();
+      const c = ensure();
+      if (c && !prepared) {
+        prepared = true;
+        // 分批缓存，避免首击时同时解码全部技能。
+        setTimeout(() => SkillAudio.prepare(c), 0);
+      }
+    }
+    // Input only unlocks audio and starts music.
+    function unlock() {
+      activate();
       syncMusic();
     }
-    // 在重绘界面前发声。滑动列表等到实际点击，避免滚动误响。
-    function control(e) {
-      const el = e.target.closest('button, .breed-slot[data-idx], .rn-cell[data-idx]');
-      if (!el || el.matches(':disabled, .disabled, .used, .menu-dragon, .panel, #btnSound, [aria-disabled=true]')) return null;
-      return el;
-    }
-    function play(el) {
-      if (el.matches('.card, .mode-hot, #menuFight, .sel-cell, .rogue-card, .rogue-target, .px-btn.big, .sk-up, .lv-buy')) select();
-      else click();
-    }
-    // 按下仅唤醒音频。小工具可能将触屏 click 的 detail 设为 0，统一在点击时发声。
-    document.addEventListener('pointerdown', e => {
-      if (e.button === 0 && e.isPrimary) activate();
+    const pointer = !!window.PointerEvent;
+    document.addEventListener(pointer ? 'pointerdown' : 'touchstart', e => {
+      if ((e.button === undefined || e.button === 0) && e.isPrimary !== false) unlock();
     }, true);
-    document.addEventListener('click', e => {
-      activate();
-      const el = control(e);
-      if (el) play(el);
+    document.addEventListener(pointer ? 'pointerup' : 'touchend', () => {
+      if (ctx && ctx.state !== 'running') ensure();
     }, true);
-    document.addEventListener('keydown', activate, true);
+    document.addEventListener('click', unlock, true);
+    document.addEventListener('keydown', unlock, true);
     document.addEventListener('visibilitychange', syncMusic);
     window.addEventListener('pagehide', () => { away = true; pauseMusic(); });
     window.addEventListener('pageshow', () => { away = false; syncMusic(); });
   }
 
+  const soundFor = { legend: 'steel', primal: 'overlord', 'primal-support': 'overlord', prism: 'light' };
   return {
-    bind, select,
+    bind,
     setBattleMusic(inBattle) {
       volume = inBattle ? musicVolume / 2 : musicVolume;
       if (gain) gain.gain.setTargetAtTime(volume, ctx.currentTime, 0.025);
       if (fallback) fallback.volume = volume;
     },
+    skillLeadMs(key) {
+      if (!on || !ctx || ctx.state !== 'running' || document.hidden) return 0;
+      const latency = (ctx.baseLatency || 0) + (ctx.outputLatency || 0);
+      const output = Math.round(latency * 1000 - 16);
+      if (!document.documentElement.dataset.minitool) return Math.min(90, Math.max(0, output));
+      // Embedded audio may report only the renderer's latency or zero.
+      const lead = Math.min(140, Math.max(70, output) + SkillAudio.onsetMs(ctx, soundFor[key] || key));
+      return key.endsWith('-support') ? lead : lead + 50;
+    },
     skill(key, card) {
       if (!on || document.hidden || !activated || !ctx || ctx.state !== 'running') return;
-      SkillAudio.play(ctx, key, card);
+      return SkillAudio.play(ctx, soundFor[key] || key, card);
     },
     win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.14, 'square', 0.05), i * 110)); },
     lose() { [392, 330, 262, 196].forEach((f, i) => setTimeout(() => beep(f, 0.18, 'square', 0.05), i * 140)); },

@@ -292,6 +292,7 @@ const ELEMENT_CARD_IMAGES = {
 };
 
 Object.keys(ELEMENT_ICON_IMAGES).forEach((el) => {
+  if (ELEMENTS[el]) ELEMENT_ICON_IMAGES[el] += '?v=178';
   if (ELEMENTS[el]) ELEMENTS[el].iconUrl = ELEMENT_ICON_IMAGES[el];
 });
 Object.keys(ELEMENT_CARD_IMAGES).forEach((el) => {

@@ -10,7 +10,7 @@ const BreedUI = (function () {
   }
 
   function elemIcon(key) {
-    return '<img class="elem-ic" src="assets/icons/' + key + '.png" alt="">';
+    return '<img class="elem-ic" src="' + ELEMENT_ICON_IMAGES[key] + '" alt="">';
   }
 
   function slotHtml(d, cls, idx) {

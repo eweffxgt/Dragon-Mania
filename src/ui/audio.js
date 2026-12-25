@@ -162,7 +162,7 @@ const Sfx = (function () {
     window.addEventListener('pageshow', () => { away = false; syncMusic(); });
   }
 
-  const soundFor = { legend: 'steel', primal: 'overlord', 'primal-support': 'overlord', prism: 'light' };
+  const soundFor = { 'primal-support': 'primal' };
   return {
     bind,
     setBattleMusic(inBattle) {

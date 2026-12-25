@@ -1,9 +1,9 @@
 /* 自动生成：精灵图行列顺序（运行时按名字算坐标，避免映射错位） */
 const SPRITE = {
-  AVATAR: { url: 'assets/avatar-sheet.png', cols: 7, rows: 5 },
-  FULL: { url: 'assets/full-sheet.png', cols: 6, rows: 6 },
-  AVATAR_ORDER: ["aoya", "bahajier", "blank", "bokara", "city", "enluojia", "fulanggeluosi", "fuluosike", "geluomu", "huangjinliuming", "kaijiahuan", "kusu", "ladina", "laiske", "lieyanweinisi", "luzila", "migela", "nier", "prism", "suoerdeng", "wenqiu", "wumubula", "yiao", "yikesi", "zhaohui_yang", "zhaohui_yin", "zuoerto", "lieyan", "weifeng", "yanwu", "momotu", "bowili", "falisa", "wuyan"],
-  FULL_ORDER: ["aoya", "bahajier", "blank", "bokara", "city", "enluojia", "fulanggeluosi", "fuluosike", "geluomu", "huangjinliuming", "kaijiahuan", "kusu", "ladina", "laiske", "lieyanweinisi", "luzila", "migela", "nier", "prism", "suoerdeng", "wenqiu", "wumubula", "yiao", "yikesi", "zhaohui_yang", "zhaohui_yin", "zuoerto", "lieyan", "weifeng", "yanwu", "momotu", "bowili", "falisa", "wuyan"]
+  AVATAR: { url: 'assets/avatar-sheet.png?v=181', cols: 7, rows: 7 },
+  FULL: { url: 'assets/full-sheet.png?v=181', cols: 6, rows: 8 },
+  AVATAR_ORDER: ["aoya", "bahajier", "blank", "bokara", "city", "enluojia", "fulanggeluosi", "fuluosike", "geluomu", "huangjinliuming", "kaijiahuan", "kusu", "ladina", "laiske", "lieyanweinisi", "luzila", "migela", "nier", "prism", "suoerdeng", "wenqiu", "wumubula", "yiao", "yikesi", "zhaohui_yang", "zhaohui_yin", "zuoerto", "lieyan", "weifeng", "yanwu", "momotu", "bowili", "falisa", "wuyan", "mifeng", "tuling", "huoqiu", "huoxiyi", "rongyan", "anyingyuanzun", "chenai", "jianzhu", "lieyanfaboer", "sailesituoer"],
+  FULL_ORDER: ["aoya", "bahajier", "blank", "bokara", "city", "enluojia", "fulanggeluosi", "fuluosike", "geluomu", "huangjinliuming", "kaijiahuan", "kusu", "ladina", "laiske", "lieyanweinisi", "luzila", "migela", "nier", "prism", "suoerdeng", "wenqiu", "wumubula", "yiao", "yikesi", "zhaohui_yang", "zhaohui_yin", "zuoerto", "lieyan", "weifeng", "yanwu", "momotu", "bowili", "falisa", "wuyan", "mifeng", "tuling", "huoqiu", "huoxiyi", "rongyan", "anyingyuanzun", "chenai", "jianzhu", "lieyanfaboer", "sailesituoer"]
 };
 
 /* 名字 -> [列, 行] */

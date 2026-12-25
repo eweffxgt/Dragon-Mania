@@ -107,7 +107,7 @@ const GUIDE_DEX = [
   { name: '乌姆布拉龙',   elements: ['overlord', 'fire', 'electric'],  avatar: 'assets/avatars/wumubula.png',        full: 'assets/full/wumubula.png',        level: 10 },
   { name: '伊奥斯加龙',   elements: ['ancient', 'fire', 'grass'],      avatar: 'assets/avatars/yiao.png',            full: 'assets/full/yiao.png',            level: 10 },
   { name: '伊克斯龙',     elements: ['ancient', 'electric', 'fire'],   avatar: 'assets/avatars/yikesi.png',          full: 'assets/full/yikesi.png',          level: 10 },
-  { name: '佐尔托龙',     elements: ['ancient', 'holy', 'electric'],   avatar: 'assets/avatars/zuoerto.png',         full: 'assets/full/zuoerto.png',         level: 10 },,
+  { name: '佐尔托龙',     elements: ['ancient', 'holy', 'electric'],   avatar: 'assets/avatars/zuoerto.png',         full: 'assets/full/zuoerto.png',         level: 10 },
   /* 彩蛋角色：未解锁时不出现在任何界面，也不进敌方池 */
   { name: '昭晦龙', elements: ['ancient', 'holy', 'overlord'],
     avatar: 'assets/avatars/zhaohui_yang.png', full: 'assets/full/zhaohui_yang.png',
@@ -119,7 +119,17 @@ const GUIDE_DEX = [
   { name: '莫莫图龙', elements: ['ancient', 'water', 'earth'], avatar: 'assets/avatars/momotu.png', full: 'assets/full/momotu.png', level: 10 },
   { name: '波维利龙', elements: ['ancient', 'earth', 'breeze'], avatar: 'assets/avatars/bowili.png', full: 'assets/full/bowili.png', level: 10 },
   { name: '法利萨龙', elements: ['ancient', 'fire', 'steel'], avatar: 'assets/avatars/falisa.png', full: 'assets/full/falisa.png', level: 10 },
-  { name: '雾焰龙', elements: ['ancient', 'fire', 'breeze'], avatar: 'assets/avatars/wuyan.png', full: 'assets/full/wuyan.png', level: 10 }
+  { name: '雾焰龙', elements: ['ancient', 'fire', 'breeze'], avatar: 'assets/avatars/wuyan.png', full: 'assets/full/wuyan.png', level: 10 },
+  { name: '蜜蜂龙', elements: ['fire', 'breeze'], avatar: 'assets/avatars/mifeng.png', full: 'assets/full/mifeng.png', level: 10, locked: 'mifeng' },
+  { name: '土灵龙', elements: ['earth'], avatar: 'assets/avatars/tuling.png', full: 'assets/full/tuling.png', level: 10 },
+  { name: '火球龙', elements: ['fire', 'breeze'], avatar: 'assets/avatars/huoqiu.png', full: 'assets/full/huoqiu.png', level: 10, locked: 'huoqiu' },
+  { name: '火蜥蜴龙', elements: ['fire', 'earth'], avatar: 'assets/avatars/huoxiyi.png', full: 'assets/full/huoxiyi.png', level: 10, locked: 'huoxiyi' },
+  { name: '熔岩龙', elements: ['earth', 'fire'], avatar: 'assets/avatars/rongyan.png', full: 'assets/full/rongyan.png', level: 10, locked: 'rongyan' },
+  { name: '暗影元尊龙', elements: ['primal', 'dark', 'breeze'], avatar: 'assets/avatars/anyingyuanzun.png', full: 'assets/full/anyingyuanzun.png', level: 10 },
+  { name: '尘埃龙', elements: ['breeze', 'earth'], avatar: 'assets/avatars/chenai.png', full: 'assets/full/chenai.png', level: 10, locked: 'chenai' },
+  { name: '僭主龙', elements: ['overlord', 'legend', 'light'], avatar: 'assets/avatars/jianzhu.png', full: 'assets/full/jianzhu.png', level: 10 },
+  { name: '烈焰法伯尔龙', elements: ['overlord', 'legend', 'fire'], avatar: 'assets/avatars/lieyanfaboer.png', full: 'assets/full/lieyanfaboer.png', level: 10 },
+  { name: '赛勒斯托尔龙', elements: ['ancient', 'holy', 'prism'], avatar: 'assets/avatars/sailesituoer.png', full: 'assets/full/sailesituoer.png', level: 10 }
 ];
 
 const GUIDE_BLANK_AVATAR = 'assets/avatars/blank.png';

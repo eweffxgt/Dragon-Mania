@@ -1,7 +1,7 @@
 /* =========================================================
  * 图鉴数据（同时也是管理界面的角色表）
  *
- * 按名字拼音首字母排序（A → Z），暂时手工排好。
+ * 展示时按元素逐位排序，同一位置的空白优先。
  * avatar 指向 assets/avatars/ 下的原生 51×57 像素图，
  * full   指向 assets/full/ 下的 420×420 全身图。
  * level 是初始等级；血量 / 攻击按等级走成长曲线，
@@ -14,6 +14,7 @@ const ELEMENT_RANK = ['ancient', 'overlord', 'holy', 'legend', 'primal', 'prism'
                       'water', 'grass', 'steel', 'light', 'dark', 'void'];
 
 function rankOfEl(el) {
+  if (el == null || el === '') return -1;
   var i = ELEMENT_RANK.indexOf(el);
   return i < 0 ? 99 : i;
 }
